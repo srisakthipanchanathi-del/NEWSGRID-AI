@@ -196,6 +196,16 @@ Currently generated unseen-date final puzzles (all `PASS` with `check_puzzle.py`
 | `data/final/final-2.json` | `2026-12-30` | `6/8` | `5/8` | `6/8` | `PASS` |
 | `data/final/final-3.json` | `2026-12-31` | `6/8` | `6/8` | `5/8` | `PASS` |
 
+
+## Live Demo
+
+Try the deployed NEWSGRID-AI crossword experience:
+
+**[Play NEWSGRID-AI](https://newsgrid-ai.onrender.com/)**
+
+The Render deployment hosts the static demonstration interface. The autonomous Python training, puzzle generation, evaluation and learning pipeline runs separately.
+
+
 > **Submission-date note:** `DEFAULT_FINAL_DATES` in `main.py` has been updated to `["2026-12-31", "2027-01-01", "2027-01-02"]` so the final set can include `2027-01-02` (the day before the January 3 deadline). Do not fabricate future news — re-run `python main.py --mode final`, `python check_puzzle.py data/final/final-*.json`, and `python site/build_data.py` once `2027-01-02` articles are published.
 
 ### Baseline & Holdout Comparisons
