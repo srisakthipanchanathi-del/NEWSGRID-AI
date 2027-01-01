@@ -1,0 +1,236 @@
+{
+  "puzzle_id": "round-5",
+  "news_date": "2026-12-28",
+  "grid": [
+    "#########",
+    "####RAYA#",
+    "R#B#E###O",
+    "U#E#G###S",
+    "S#SONNY#T",
+    "S#S#E###R",
+    "EVELYN##A",
+    "L#N#####V",
+    "L#TRIONDA"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 2,
+      "col": 5,
+      "answer": "RAYA",
+      "clue": "Arsenal goalkeeper who admitted the title defence has grown significantly tougher",
+      "topic": "sports",
+      "source": {
+        "title": "David Raya feels Premier League is harder after latest hit to Arsenal’s title defence",
+        "url": "https://www.theguardian.com/football/2026/dec/28/david-raya-feels-premier-league-harder-arsenal-title-defence",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "1D",
+      "direction": "down",
+      "row": 2,
+      "col": 5,
+      "answer": "REGNEY",
+      "clue": "Songwriter whose Cuban missile crisis plea topped US charts via Bing Crosby",
+      "topic": "entertainment",
+      "source": {
+        "title": "Bing Crosby has US No 1 album for first time in 69 years, breaking chart record",
+        "url": "https://www.theguardian.com/music/2026/dec/28/bing-crosby-us-no-1-album-ultimate-christmas-chart-record",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 3,
+      "col": 1,
+      "answer": "RUSSELL",
+      "clue": "Actor who delivered a spoken intro on Frank Ocean's newly released holiday track",
+      "topic": "entertainment",
+      "source": {
+        "title": "Frank Ocean’s first song in six years stunningly evokes Christmas heartache – and new year’s resolve",
+        "url": "https://www.theguardian.com/music/2026/dec/28/frank-ocean-first-song-in-six-years-untitled-review",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "3D",
+      "direction": "down",
+      "row": 3,
+      "col": 3,
+      "answer": "BESSENT",
+      "clue": "Treasury secretary whose joint diplomatic letter with Vance was rejected by Iranian leadership",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Iran dismisses leaked US talks proposal as spin before ‘another attack’",
+        "url": "https://www.theguardian.com/world/2026/dec/28/iran-dismisses-us-proposal-of-direct-talks",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "4D",
+      "direction": "down",
+      "row": 3,
+      "col": 9,
+      "answer": "OSTRAVA",
+      "clue": "Czech birthplace of the pioneering child psychoanalyst and Holocaust educator Lydia Tischler",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Lydia Tischler obituary",
+        "url": "https://www.theguardian.com/world/2026/dec/28/lydia-tischler-obituary",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "5A",
+      "direction": "across",
+      "row": 5,
+      "col": 3,
+      "answer": "SONNY",
+      "clue": "Cricketer Baker who injured his toe during a grueling fielding effort",
+      "topic": "sports",
+      "source": {
+        "title": "Bedingham’s brilliant 182 leaves England facing record run chase to beat South Africa",
+        "url": "https://www.theguardian.com/sport/2026/dec/28/south-africa-england-second-test-day-three-match-report-cricket",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 7,
+      "col": 1,
+      "answer": "EVELYN",
+      "clue": "Casablanca resident who slept through a limited American attack on her Cuban neighborhood",
+      "topic": "current_affairs",
+      "source": {
+        "title": "‘Finally the Americans came – and I slept through it’: limited attack baffles and angers Cubans",
+        "url": "https://www.theguardian.com/world/2026/dec/28/us-limited-attack-baffles-cubans",
+        "published_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 9,
+      "col": 3,
+      "answer": "TRIONDA",
+      "clue": "Mini-ball souvenir collected by a writer reflecting on the upcoming World Cup",
+      "topic": "sports",
+      "source": {
+        "title": "In the US, the 2026 World Cup already feels like little more than a moment in time | Alexander Abnos",
+        "url": "https://www.theguardian.com/football/2026/dec/28/in-the-us-the-2026-world-cup-already-feels-like-little-more-than-a-moment-in-time",
+        "published_date": "2026-12-28"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "RAYA"
+        },
+        {
+          "word": "5A",
+          "guess": "BAKER"
+        },
+        {
+          "word": "7A",
+          "guess": "TRIONDA"
+        },
+        {
+          "word": "6A",
+          "guess": "MARIAE"
+        },
+        {
+          "word": "1D",
+          "guess": "MCLEAN"
+        },
+        {
+          "word": "2D",
+          "guess": "BRADPIT"
+        }
+      ],
+      "gave_up": true,
+      "words_solved": 2
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "1D",
+          "guess": "REGNEY"
+        },
+        {
+          "word": "2D",
+          "guess": "RUSSELL"
+        },
+        {
+          "word": "1A",
+          "guess": "RAYA"
+        },
+        {
+          "word": "3D",
+          "guess": "BANSBER"
+        },
+        {
+          "word": "4D",
+          "guess": "PILSENY"
+        },
+        {
+          "word": "5A",
+          "guess": "BAKER"
+        },
+        {
+          "word": "6A",
+          "guess": "ORTEGA"
+        }
+      ],
+      "gave_up": true,
+      "words_solved": 3
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "3D",
+          "guess": "BESSENT"
+        },
+        {
+          "word": "4D",
+          "guess": "OSTRAVA"
+        },
+        {
+          "word": "6A",
+          "guess": "MANUEL"
+        },
+        {
+          "word": "1A",
+          "guess": "RAYA"
+        },
+        {
+          "word": "1D",
+          "guess": "MCAULI"
+        },
+        {
+          "word": "2D",
+          "guess": "BRADPIT"
+        },
+        {
+          "word": "5A",
+          "guess": "BAKER"
+        },
+        {
+          "word": "7A",
+          "guess": ""
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 3
+    }
+  ]
+}

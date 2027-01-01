@@ -1,0 +1,248 @@
+{
+  "puzzle_id": "final-1",
+  "news_date": "2026-12-29",
+  "grid": [
+    "###GIANTS",
+    "A##R#####",
+    "C#NASH#D#",
+    "O##V###O#",
+    "R##E#M#W#",
+    "NEWSROOM#",
+    "#####N#A#",
+    "#LEONTYNE",
+    "#####I###"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 1,
+      "col": 4,
+      "answer": "GIANTS",
+      "clue": "NFL team whose defeat to Detroit saw JJ McCarthy leave with an injured thumb",
+      "topic": "sports",
+      "source": {
+        "title": "JJ McCarthy set for tests on injured thumb after exiting Giants’ loss to Lions",
+        "url": "https://www.theguardian.com/sport/2026/dec/28/detroit-lions-new-york-giants-jahmyr-gibbs-monday-night-football",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "1D",
+      "direction": "down",
+      "row": 1,
+      "col": 4,
+      "answer": "GRAVES",
+      "clue": "Australian writer Kailum accused of using artificial intelligence to win major literary awards",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Australian writer who won multiple literary prizes in his debut year accused of wholesale use of generative AI",
+        "url": "https://www.theguardian.com/technology/2026/dec/30/australian-writer-who-won-multiple-literary-prizes-in-his-debut-year-accused-of-wholesale-use-of-generative-ai",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 2,
+      "col": 1,
+      "answer": "ACORN",
+      "clue": "Chris Curry firm selected in 1979 to build the BBC Micro",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Chris Curry obituary",
+        "url": "https://www.theguardian.com/technology/2026/dec/29/chris-curry-obituary",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "3A",
+      "direction": "across",
+      "row": 3,
+      "col": 3,
+      "answer": "NASH",
+      "clue": "Robin Dixon's bobsleigh partner during Britain's gold medal run in Austria, 1964",
+      "topic": "sports",
+      "source": {
+        "title": "Robin Dixon obituary",
+        "url": "https://www.theguardian.com/sport/2026/dec/29/robin-dixon-obituary-lord-glentoran-obituary",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "4D",
+      "direction": "down",
+      "row": 3,
+      "col": 8,
+      "answer": "DOWMAN",
+      "clue": "Young player Mikel Arteta suggested could see increased playing time in Premier League action",
+      "topic": "sports",
+      "source": {
+        "title": "Premier League news: Arteta hints at playing Dowman more, Pochettino avoids the table",
+        "url": "https://www.theguardian.com/football/2026/dec/29/premier-league-news-mauricio-pochettino-premier-league-table-anoni-iraola-liverpool-finishing",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "5D",
+      "direction": "down",
+      "row": 5,
+      "col": 6,
+      "answer": "MONTI",
+      "clue": "Italian bobsledder Eugenio whose sportsmanlike gesture assisted Robin Dixon in Austria",
+      "topic": "sports",
+      "source": {
+        "title": "Robin Dixon obituary",
+        "url": "https://www.theguardian.com/sport/2026/dec/29/robin-dixon-obituary-lord-glentoran-obituary",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 6,
+      "col": 1,
+      "answer": "NEWSROOM",
+      "clue": "Aaron Sorkin drama about journalism described as impossible to make today",
+      "topic": "entertainment",
+      "source": {
+        "title": "Aaron Sorkin’s The Newsroom was deeply romantic about journalism – and would be ‘impossible to do now’",
+        "url": "https://www.theguardian.com/culture/2026/dec/30/aaron-sorkin-the-newsroom-hbo-journalism-series-review",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 8,
+      "col": 2,
+      "answer": "LEONTYNE",
+      "clue": "World-changing soprano Price celebrated on the occasion of her centenary",
+      "topic": "entertainment",
+      "source": {
+        "title": "The spellbinding soprano who changed the world: Leontyne Price at 100",
+        "url": "https://www.theguardian.com/music/2026/dec/29/leontyne-price-at-100-the-spellbinding-soprano-who-changed-the-world",
+        "published_date": "2026-12-29"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "GIANTS"
+        },
+        {
+          "word": "3A",
+          "guess": "NASH"
+        },
+        {
+          "word": "4D",
+          "guess": "DOWMAN"
+        },
+        {
+          "word": "5D",
+          "guess": "MONTI"
+        },
+        {
+          "word": "1D",
+          "guess": "KAILUM"
+        },
+        {
+          "word": "2D",
+          "guess": "ACORN"
+        },
+        {
+          "word": "6A",
+          "guess": "NEWSROOM"
+        },
+        {
+          "word": "7A",
+          "guess": "LEONTYNE"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 7
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "6A",
+          "guess": "NEWSROOM"
+        },
+        {
+          "word": "7A",
+          "guess": "LEONTYNE"
+        },
+        {
+          "word": "1A",
+          "guess": "GIANTS"
+        },
+        {
+          "word": "3A",
+          "guess": "NASH"
+        },
+        {
+          "word": "1D",
+          "guess": "KAILUM"
+        },
+        {
+          "word": "2D",
+          "guess": "ACORN"
+        },
+        {
+          "word": "4D",
+          "guess": "DOWMAN"
+        },
+        {
+          "word": "5D",
+          "guess": "MONTG"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 6
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "1D",
+          "guess": "GRAVES"
+        },
+        {
+          "word": "2D",
+          "guess": "ACORN"
+        },
+        {
+          "word": "1A",
+          "guess": "GIANTS"
+        },
+        {
+          "word": "3A",
+          "guess": "NASH"
+        },
+        {
+          "word": "4D",
+          "guess": "DOWMAN"
+        },
+        {
+          "word": "5D",
+          "guess": "MONTG"
+        },
+        {
+          "word": "6A",
+          "guess": "NEWSROOM"
+        },
+        {
+          "word": "7A",
+          "guess": "LEONTYNE"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 7
+    }
+  ]
+}

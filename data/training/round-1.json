@@ -1,0 +1,248 @@
+{
+  "puzzle_id": "round-1",
+  "news_date": "2026-12-24",
+  "grid": [
+    "###FTSE##",
+    "##F#O####",
+    "##I#MOEEN",
+    "##E#A###O",
+    "HALES#S#R",
+    "##D#S#A#W",
+    "#REFORM#I",
+    "##R#N#O#C",
+    "######A#H"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 1,
+      "col": 4,
+      "answer": "FTSE",
+      "clue": "British stock index that jumped toward record highs during Christmas Eve trading.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "What is a Santa rally and why does it happen?",
+        "url": "https://www.theguardian.com/business/2026/dec/24/santa-rally-ftse-100-stock-markets",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 1,
+      "col": 5,
+      "answer": "TOMASSON",
+      "clue": "New manager hired by Norwich until season's end following Clement's cancer diagnosis.",
+      "topic": "sports",
+      "source": {
+        "title": "Norwich appoint Tomasson until end of season after Clement’s cancer diagnosis",
+        "url": "https://www.theguardian.com/football/2026/dec/24/norwich-jon-dahl-tomasson-head-coach-philippe-clement-cancer",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "3D",
+      "direction": "down",
+      "row": 2,
+      "col": 3,
+      "answer": "FIELDER",
+      "clue": "Comic Nathan who shared an unforgettable dinner table scene with Amanda Seyfried.",
+      "topic": "entertainment",
+      "source": {
+        "title": "Sex! Demons! Awkwardness! Writers on the most unforgettable movie moments of 2026",
+        "url": "https://www.theguardian.com/film/2026/dec/24/best-movie-moments-2026",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "4A",
+      "direction": "across",
+      "row": 3,
+      "col": 5,
+      "answer": "MOEEN",
+      "clue": "Cricketer Ali whose appeal against an Afghanistan T20 tournament block was rejected.",
+      "topic": "sports",
+      "source": {
+        "title": "Moeen Ali and Alex Hales lose appeals over ECB block on Afghanistan T20 league",
+        "url": "https://www.theguardian.com/sport/2026/dec/24/moeen-ali-and-alex-hales-lose-appeals-over-ecb-block-on-afghanistan-t20-league",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "5D",
+      "direction": "down",
+      "row": 3,
+      "col": 9,
+      "answer": "NORWICH",
+      "clue": "Club that hired Jon Dahl Tomasson to take charge after Clement's illness.",
+      "topic": "sports",
+      "source": {
+        "title": "Norwich appoint Tomasson until end of season after Clement’s cancer diagnosis",
+        "url": "https://www.theguardian.com/football/2026/dec/24/norwich-jon-dahl-tomasson-head-coach-philippe-clement-cancer",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 5,
+      "col": 1,
+      "answer": "HALES",
+      "clue": "Batsman Alex who lost an appeal challenging an ECB Afghanistan league restriction.",
+      "topic": "sports",
+      "source": {
+        "title": "Moeen Ali and Alex Hales lose appeals over ECB block on Afghanistan T20 league",
+        "url": "https://www.theguardian.com/sport/2026/dec/24/moeen-ali-and-alex-hales-lose-appeals-over-ecb-block-on-afghanistan-t20-league",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "7D",
+      "direction": "down",
+      "row": 5,
+      "col": 7,
+      "answer": "SAMOA",
+      "clue": "Pacific nation where a difficult 2024 Commonwealth leaders summit prompted an internal review.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "If the Commonwealth must change to survive, what could it become?",
+        "url": "https://www.theguardian.com/world/2026/dec/24/if-the-commonwealth-must-change-to-survive-what-could-it-become",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "8A",
+      "direction": "across",
+      "row": 7,
+      "col": 2,
+      "answer": "REFORM",
+      "clue": "Nigel Farage's UK political party whose leader was granted taxpayer-funded armed protection.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Nigel Farage to be given taxpayer-funded armed security",
+        "url": "https://www.theguardian.com/politics/2026/dec/24/nigel-farage-tax-payer-funded-armed-security",
+        "published_date": "2026-12-24"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "2D",
+          "guess": "TOMASSON"
+        },
+        {
+          "word": "4A",
+          "guess": "HALES"
+        },
+        {
+          "word": "5D",
+          "guess": "NORWICH"
+        },
+        {
+          "word": "6A",
+          "guess": ""
+        },
+        {
+          "word": "1A",
+          "guess": "FTSE"
+        },
+        {
+          "word": "3D",
+          "guess": "FIELDER"
+        },
+        {
+          "word": "7D",
+          "guess": "SAMOA"
+        },
+        {
+          "word": "8A",
+          "guess": "REFORM"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 6
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "3D",
+          "guess": "FIELDER"
+        },
+        {
+          "word": "4A",
+          "guess": "MOEEN"
+        },
+        {
+          "word": "5D",
+          "guess": "NORWICH"
+        },
+        {
+          "word": "6A",
+          "guess": "HALES"
+        },
+        {
+          "word": "2D",
+          "guess": ""
+        },
+        {
+          "word": "1A",
+          "guess": "FTSE"
+        },
+        {
+          "word": "7D",
+          "guess": "SAMOA"
+        },
+        {
+          "word": "8A",
+          "guess": "REFORM"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 7
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "FTSE"
+        },
+        {
+          "word": "8A",
+          "guess": "REFORM"
+        },
+        {
+          "word": "7D",
+          "guess": "SAMOA"
+        },
+        {
+          "word": "4A",
+          "guess": "HALES"
+        },
+        {
+          "word": "6A",
+          "guess": "ALEXS"
+        },
+        {
+          "word": "2D",
+          "guess": "TOMASSON"
+        },
+        {
+          "word": "3D",
+          "guess": "FIELDER"
+        },
+        {
+          "word": "5D",
+          "guess": "NORWICH"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 6
+    }
+  ]
+}

@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEWSGRID AI — Daily News Crossword</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="data.js"></script>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #4338CA 0%, #5B21B6 45%, #3730A3 100%);
+      --glass: rgba(255, 255, 255, 0.12);
+      --glass-strong: rgba(255, 255, 255, 0.18);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-border-strong: rgba(255, 255, 255, 0.28);
+
+      --white: #FFFFFF;
+      --ink-dark: #1E1B4B;
+      --ink-body: #312E81;
+      --ink-muted-dark: #4B5563;
+      --text: #FFFFFF;
+      --text-soft: rgba(255, 255, 255, 0.82);
+      --text-muted: rgba(255, 255, 255, 0.66);
+
+      --coral: #F97316;
+      --coral-hover: #EA580C;
+      --coral-ink: #FFFFFF;
+
+      --sports: #34D399;
+      --sports-ink: #064E3B;
+      --ent: #F472B6;
+      --ent-ink: #831843;
+      --ca: #FBBF24;
+      --ca-ink: #78350F;
+      --other: #A5B4FC;
+      --other-ink: #1E1B4B;
+
+      --ok-bg: #D1FAE5;
+      --ok-ink: #065F46;
+      --bad-bg: #FFE4E6;
+      --bad-ink: #9F1239;
+      --reveal-bg: #FEF3C7;
+      --reveal-ink: #92400E;
+
+      --block: #1E1B4B;
+      --radius: 20px;
+      --radius-sm: 12px;
+      --shadow-glass: 0 12px 32px rgba(17, 12, 54, 0.24);
+      --shadow-card: 0 10px 26px rgba(17, 12, 54, 0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { min-height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #4338CA;
+      background-image:
+        radial-gradient(60rem 36rem at 12% 8%, rgba(249, 115, 22, 0.20), transparent 60%),
+        radial-gradient(50rem 40rem at 88% 18%, rgba(244, 114, 182, 0.18), transparent 62%),
+        radial-gradient(55rem 36rem at 70% 92%, rgba(52, 211, 153, 0.14), transparent 60%),
+        var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .num, .btn, .tab-btn, .selector-pill {
+      font-family: "Space Grotesk", "Inter", sans-serif;
+    }
+
+    h1, h2, h3 {
+      letter-spacing: -0.02em;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 1000;
+      background: var(--coral);
+      color: var(--white);
+      padding: 10px 16px;
+      border-radius: 0 0 12px 0;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 0;
+      outline: 3px solid var(--white);
+      outline-offset: 2px;
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    :where(a, button, select, input):focus-visible {
+      outline: 3px solid var(--coral);
+      outline-offset: 2px;
+    }
+
+    /* Frosted glass helper */
+    .glass-panel {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-glass);
+    }
+
+    /* Header (non-sticky for more laptop viewport height) */
+    .site-header {
+      background: rgba(49, 46, 129, 0.56);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 20px 0;
+    }
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 20px;
+      padding-bottom: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--coral);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.32);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--white);
+    }
+    .brand h1 span { color: #FDBA74; }
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+    .topic-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Topic pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .pill-sports { background: var(--sports); color: var(--sports-ink); }
+    .pill-entertainment { background: var(--ent); color: var(--ent-ink); }
+    .pill-current_affairs { background: var(--ca); color: var(--ca-ink); }
+    .pill-other { background: var(--other); color: var(--other-ink); }
+
+    /* Accessible Tablist */
+    .tablist {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tablist::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      position: relative;
+      flex: none;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 8px 16px 10px;
+      cursor: pointer;
+      border-radius: 10px 10px 0 0;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .tab-btn:hover {
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.10);
+    }
+    .tab-btn[aria-selected="true"] {
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 10px 0;
+      border-block-end: 3px solid var(--coral);
+    }
+
+    /* Main */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px 64px;
+    }
+    [role="tabpanel"] {
+      padding: 0;
+      margin: 0;
+      border: 0;
+    }
+    .panel-wrap { padding-top: 14px; }
+
+    /* Selector bar */
+    .selector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .selector-pill {
+      appearance: none;
+      border: 1px solid var(--glass-border-strong);
+      background: var(--glass);
+      color: var(--white);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      min-height: 38px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.15s ease;
+    }
+    .selector-pill:hover {
+      background: var(--glass-strong);
+      border-color: var(--white);
+    }
+    .selector-pill[aria-pressed="true"] {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: var(--white);
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
+    }
+    .date-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--white);
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+    .missing-note {
+      font-size: 0.79rem;
+      color: var(--text-soft);
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid var(--glass-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    /* Compact 3 Scoreboard Tiles above Grid */
+    .scoreboard-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .scoreboard-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+    }
+    .target-pill {
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.65);
+      color: #D1FAE5;
+    }
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 680px) {
+      .scoreboard { grid-template-columns: 1fr; }
+    }
+    .score-tile {
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+    }
+    .score-tile.accent-emerald {
+      background: rgba(16, 185, 129, 0.26);
+      color: var(--white);
+      border: 1px solid rgba(52, 211, 153, 0.68);
+      border-left: 5px solid var(--sports);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .score-tile.accent-lavender {
+      background: var(--glass-strong);
+      color: var(--white);
+      border: 1px solid var(--glass-border-strong);
+      border-left: 5px solid var(--ent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .score-tile.accent-white {
+      background: var(--white);
+      color: var(--ink-dark);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-left: 5px solid var(--ca);
+    }
+    .score-tile-name {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.94;
+    }
+    .score-tile-meta {
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.88;
+    }
+    .score-tile-value {
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .status-tag {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .status-tag.on-target {
+      background: var(--sports);
+      color: var(--sports-ink);
+    }
+    .status-tag.too-easy {
+      background: rgba(251, 191, 36, 0.9);
+      color: #78350F;
+    }
+    .status-tag.too-hard {
+      background: var(--bad-bg);
+      color: var(--bad-ink);
+    }
+    .status-tag.quit {
+      background: #9F1239;
+      color: #FFFFFF;
+    }
+
+    /* Play Layout */
+    .play-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 470px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .play-grid { grid-template-columns: 1fr; }
+    }
+
+    .board-panel {
+      padding: 14px;
+    }
+
+    .active-clue-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--white);
+      color: var(--ink-dark);
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      min-height: 44px;
+      box-shadow: 0 4px 12px rgba(17, 12, 54, 0.14);
+    }
+    .active-clue-id {
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--coral);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 9x9 Crossword Board */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 3px;
+      background: var(--block);
+      padding: 6px;
+      border-radius: 16px;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      box-shadow: 0 14px 32px rgba(17, 12, 54, 0.34);
+      user-select: none;
+    }
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      aspect-ratio: 1 / 1;
+    }
+    .cell.block {
+      background: rgba(30, 27, 75, 0.92);
+    }
+    .cell.playable {
+      background: var(--white);
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .cell.playable.in-word { background: #E0E7FF; }
+    .cell.playable.is-active { background: #FFEDD5; box-shadow: inset 0 0 0 2px var(--coral); }
+    .cell.playable.is-correct { background: var(--ok-bg); }
+    .cell.playable.is-wrong { background: var(--bad-bg); }
+    .cell.playable.is-revealed { background: var(--reveal-bg); }
+    .cell.playable.replay-pulse {
+      transform: scale(1.06);
+      z-index: 2;
+      box-shadow: 0 0 0 2.5px var(--coral);
+    }
+    .cell-num {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      font-size: clamp(0.55rem, 1.25vw, 0.72rem);
+      font-weight: 700;
+      color: #4338CA;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .cell-input {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      text-align: center;
+      text-transform: uppercase;
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      font-weight: 700;
+      font-size: clamp(1rem, 3vw, 1.48rem);
+      color: var(--ink-dark);
+      caret-color: transparent;
+      padding: 6px 0 0;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .cell-input:focus-visible {
+      outline: 3px solid var(--coral);
+      outline-offset: -2px;
+    }
+
+    /* Buttons */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--glass-border-strong);
+      background: var(--glass-strong);
+      color: var(--white);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 9px 15px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      border-color: var(--white);
+    }
+    .btn-primary {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.34);
+    }
+    .btn-primary:hover {
+      background: var(--coral-hover);
+      border-color: var(--coral-hover);
+    }
+    .btn-light {
+      background: var(--white);
+      border-color: var(--white);
+      color: var(--ink-dark);
+    }
+    .btn-light:hover {
+      background: #F5F3FF;
+    }
+    .spoiler-note {
+      margin: 10px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    /* Compact Replay Box positioned above grid */
+    .replay-card {
+      margin: 0 0 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border-strong);
+    }
+    .replay-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 8px;
+      margin-bottom: 6px;
+    }
+    .replay-title {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .replay-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .replay-controls .btn {
+      min-height: 32px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+    }
+    .select-input {
+      appearance: auto;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 8px;
+      min-height: 32px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: var(--white);
+      color: var(--ink-dark);
+    }
+    .replay-status {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(30, 27, 75, 0.48);
+      border: 1px solid var(--glass-border);
+      font-size: 0.78rem;
+      color: var(--white);
+    }
+    .replay-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .metric-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.20);
+      color: var(--white);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-pill.danger { background: var(--bad-bg); color: var(--bad-ink); }
+    .metric-pill.success { background: var(--sports); color: var(--sports-ink); }
+
+    /* Clues Column */
+    .clues-panel { padding: 20px; }
+    .clues-wrap {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 640px) {
+      .clues-wrap { grid-template-columns: 1fr; }
+    }
+    .clue-group-title {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #FDBA74;
+    }
+    .clue-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .clue-card {
+      background: var(--white);
+      color: var(--ink-dark);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: 0 6px 16px rgba(17, 12, 54, 0.14);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .clue-card:hover { transform: translateY(-1px); }
+    .clue-card.is-active {
+      border-color: var(--coral);
+      box-shadow: 0 8px 22px rgba(249, 115, 22, 0.26);
+    }
+    .clue-trigger {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      width: 100%;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      display: block;
+    }
+    .clue-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .clue-id-len {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+    .clue-len {
+      font-family: "Inter", sans-serif;
+      font-weight: 600;
+      color: var(--ink-muted-dark);
+      font-size: 0.75rem;
+    }
+    .clue-text {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #1F2937;
+    }
+    .clue-source {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed #CBD5E1;
+      font-size: 0.78rem;
+      color: var(--ink-muted-dark);
+    }
+    .clue-source-ans {
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      font-weight: 700;
+      color: var(--coral-hover);
+      letter-spacing: 0.04em;
+      margin-right: 6px;
+    }
+    .clue-source a {
+      color: #4338CA;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .clue-source a:hover { color: var(--coral-hover); }
+
+    /* Tab 2: How It Improved */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-card.coral {
+      background: var(--coral);
+      color: var(--white);
+    }
+    .kpi-card.white {
+      background: var(--white);
+      color: var(--ink-dark);
+    }
+    .kpi-card.lavender {
+      background: var(--glass-strong);
+      color: var(--white);
+      border: 1px solid var(--glass-border-strong);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.85;
+    }
+    .kpi-value {
+      margin-top: 6px;
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      opacity: 0.82;
+    }
+
+    .honest-banner {
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(251, 191, 36, 0.20);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #FEF3C7;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .chart-span-2 { grid-column: 1 / -1; }
+    @media (max-width: 860px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .chart-card {
+      padding: 20px;
+      margin: 0;
+    }
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .card-sub {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+    }
+    .chart-box {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+    .chart-fallback {
+      padding: 22px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.10);
+      border-radius: 12px;
+      color: var(--text-soft);
+      font-size: 0.88rem;
+    }
+    figcaption.chart-caption {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--text-soft);
+    }
+
+    /* Data Table & Log */
+    .table-card, .log-card { padding: 20px; }
+    .log-card { margin-top: 18px; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--white);
+    }
+    table.data-table caption {
+      text-align: left;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+    }
+    table.data-table th, table.data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      text-align: left;
+    }
+    table.data-table th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #FDBA74;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    table.data-table tr:last-child td { border-bottom: 0; }
+
+    .log-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .log-item {
+      border: 1px solid var(--glass-border);
+      border-left: 4px solid var(--coral);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .log-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .log-round {
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #FDBA74;
+    }
+    .log-item p {
+      margin: 0 0 6px;
+      font-size: 0.85rem;
+      color: #FECDD3;
+    }
+    .log-item ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    /* Tab 3: Players & Limits */
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 920px) {
+      .persona-grid { grid-template-columns: 1fr; }
+    }
+    .persona-card {
+      padding: 22px;
+      border-top: 5px solid var(--white);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .persona-card.sports { border-top-color: var(--sports); }
+    .persona-card.entertainment { border-top-color: var(--ent); }
+    .persona-card.current_affairs { border-top-color: var(--ca); }
+    .persona-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      color: var(--white);
+    }
+    .persona-stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .access-box {
+      padding: 13px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+    }
+    .access-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .payload-label {
+      margin: 14px 0 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .payload-code {
+      margin: 0;
+      padding: 13px;
+      border-radius: 12px;
+      background: rgba(17, 12, 54, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #E0E7FF;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .limitations-card {
+      padding: 22px;
+      border-left: 5px solid var(--ca);
+    }
+    .limitations-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    @media (max-width: 720px) {
+      .limitations-grid { grid-template-columns: 1fr; }
+    }
+    .lim-box {
+      background: var(--white);
+      color: var(--ink-dark);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 16px rgba(17, 12, 54, 0.14);
+    }
+    .lim-box h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--ink-dark);
+    }
+    .lim-box p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: #374151;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--glass-border);
+      background: rgba(30, 27, 75, 0.42);
+      padding: 18px 20px;
+      font-size: 0.82rem;
+      color: var(--text-soft);
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-heading" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="6" height="6" rx="1.2" fill="#FFFFFF"/>
+              <rect x="9" y="2" width="6" height="6" rx="1.2" fill="#FFEDD5"/>
+              <rect x="16" y="2" width="6" height="6" rx="1.2" fill="#FFFFFF"/>
+              <rect x="2" y="9" width="6" height="6" rx="1.2" fill="#34D399"/>
+              <rect x="9" y="9" width="6" height="6" rx="1.2" fill="#FFFFFF"/>
+              <rect x="16" y="9" width="6" height="6" rx="1.2" fill="#F472B6"/>
+              <rect x="2" y="16" width="6" height="6" rx="1.2" fill="#FFFFFF"/>
+              <rect x="9" y="16" width="6" height="6" rx="1.2" fill="#FBBF24"/>
+              <rect x="16" y="16" width="6" height="6" rx="1.2" fill="#1E1B4B"/>
+            </svg>
+          </div>
+          <div>
+            <h1 id="main-heading" tabindex="-1">NEWSGRID <span>AI</span></h1>
+            <p class="subtitle">A daily news crossword whose maker learned from three simulated players.</p>
+          </div>
+        </div>
+        <div class="topic-legend" aria-label="Topic colors">
+          <span class="pill pill-sports">Sports</span>
+          <span class="pill pill-entertainment">Entertainment</span>
+          <span class="pill pill-current_affairs">Current Affairs</span>
+        </div>
+      </div>
+
+      <div class="tablist" role="tablist" aria-label="NEWSGRID AI views">
+        <button type="button" class="tab-btn" role="tab" id="tab-play" aria-selected="true" tabindex="0">Play Puzzle</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-learn" aria-selected="false" tabindex="-1">Learning Loop</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-personas" aria-selected="false" tabindex="-1">Players &amp; Limits</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: PLAY PUZZLE -->
+    <div id="panel-play" role="tabpanel" aria-labelledby="tab-play" tabindex="0">
+      <div class="panel-wrap">
+        <div class="selector-bar">
+          <div class="pill-group" id="puzzle-selector" aria-label="Select puzzle"></div>
+          <span class="date-badge" id="puzzle-date-badge">Date: --</span>
+        </div>
+
+        <div class="scoreboard-wrap">
+          <span class="scoreboard-label">Recorded Player Scores</span>
+          <span class="target-pill">Target: 5-6</span>
+        </div>
+        <div class="scoreboard" id="scoreboard" aria-label="Recorded player scores"></div>
+
+        <div class="play-grid">
+          <section class="glass-panel board-panel" aria-label="Interactive crossword grid">
+            <div class="replay-card">
+              <div class="replay-header">
+                <h2 class="replay-title">Watch a Player Solve</h2>
+                <div class="replay-controls">
+                  <label for="replay-persona" class="visually-hidden">Player to replay</label>
+                  <select id="replay-persona" class="select-input">
+                    <option value="sports_fan">Sports Fan (limit 3)</option>
+                    <option value="entertainment_fan">Entertainment Fan (limit 4)</option>
+                    <option value="current_affairs_fan">Current Affairs Fan (limit 6)</option>
+                  </select>
+                  <label for="replay-speed" class="visually-hidden">Replay speed</label>
+                  <select id="replay-speed" class="select-input">
+                    <option value="normal">Normal</option>
+                    <option value="fast">Fast</option>
+                  </select>
+                  <button type="button" class="btn btn-primary" id="btn-replay">Start Replay</button>
+                  <button type="button" class="btn" id="btn-stop-replay" hidden>Stop</button>
+                </div>
+              </div>
+              <div class="replay-status" id="replay-status" aria-live="polite">
+                <span id="replay-message">Pick a player and watch recorded guesses cell by cell.</span>
+                <span class="replay-metrics">
+                  <span class="metric-pill" id="replay-solved">Solved: 0/8</span>
+                  <span class="metric-pill" id="replay-streak">Miss Streak: 0</span>
+                  <span class="metric-pill" id="replay-badge" hidden></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="active-clue-banner" id="active-clue-banner">
+              <span class="active-clue-id" id="active-clue-id">--</span>
+              <span id="active-clue-text">Click a white square or clue to start solving.</span>
+            </div>
+
+            <div class="board" id="board" role="grid" aria-label="9 by 9 crossword puzzle grid"></div>
+
+            <div class="controls-row">
+              <button type="button" class="btn btn-primary" id="btn-check">Check</button>
+              <button type="button" class="btn btn-light" id="btn-reveal-word">Reveal Word</button>
+              <button type="button" class="btn" id="btn-reveal-all">Reveal All</button>
+              <button type="button" class="btn" id="btn-clear">Clear</button>
+            </div>
+            <p class="spoiler-note">Spoiler protection only, not security: answers are stored locally so Check and Reveal work instantly.</p>
+          </section>
+
+          <section class="glass-panel clues-panel" aria-label="Puzzle clues">
+            <div class="clues-wrap">
+              <div>
+                <h2 class="clue-group-title">Across</h2>
+                <ul class="clue-list" id="clues-across"></ul>
+              </div>
+              <div>
+                <h2 class="clue-group-title">Down</h2>
+                <ul class="clue-list" id="clues-down"></ul>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: HOW IT IMPROVED -->
+    <div id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" hidden="until-found">
+      <div class="panel-wrap">
+        <div class="kpi-grid" id="learn-kpis"></div>
+
+        <div class="honest-banner" role="note">
+          5 rounds across different news days show a trend, not proof.
+        </div>
+
+        <div class="charts-grid">
+          <figure class="glass-panel chart-card chart-span-2">
+            <h2 class="card-title">Scores for Each Simulated Player</h2>
+            <p class="card-sub">Every player gets their own line so you can see who stayed inside the 5 to 6 target zone.</p>
+            <div class="chart-box">
+              <canvas id="chart-personas" aria-label="Line chart of words solved per player across rounds"></canvas>
+            </div>
+            <figcaption class="chart-caption">Green shaded band marks the sweet spot of 5 to 6 words solved out of 8.</figcaption>
+          </figure>
+
+          <figure class="glass-panel chart-card">
+            <h2 class="card-title">Clue Directness and Word Choices</h2>
+            <p class="card-sub">How clue specificity and headline vs. full-article weights shifted each round.</p>
+            <div class="chart-box">
+              <canvas id="chart-params" aria-label="Line chart of clue specificity and accessibility weights"></canvas>
+            </div>
+            <figcaption class="chart-caption">Lower clue specificity means subtler clues; weights adjust slowly between 0.1 and 1.0.</figcaption>
+          </figure>
+
+          <figure class="glass-panel chart-card">
+            <h2 class="card-title">Topic Mix Over Time</h2>
+            <p class="card-sub">Core weights for Sports, Entertainment, and Current Affairs across training rounds.</p>
+            <div class="chart-box">
+              <canvas id="chart-topics" aria-label="Line chart of core topic weights with a 0.15 floor"></canvas>
+            </div>
+            <figcaption class="chart-caption">No core topic is ever allowed to drop below the dashed 0.15 minimum share.</figcaption>
+          </figure>
+        </div>
+
+        <section class="glass-panel table-card" aria-label="Round-by-round scores table">
+          <h2 class="card-title">Round-by-Round Numbers</h2>
+          <p class="card-sub">The exact scores and settings behind the charts above.</p>
+          <div class="table-wrap">
+            <table class="data-table" id="learn-table">
+              <caption>Training round player scores and updated settings</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Round</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Sports</th>
+                  <th scope="col">Entertainment</th>
+                  <th scope="col">Current Affairs</th>
+                  <th scope="col">Specificity</th>
+                  <th scope="col">Headline W</th>
+                  <th scope="col">Body W</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="glass-panel log-card" aria-label="Change log">
+          <h2 class="card-title">What Changed After Each Round</h2>
+          <p class="card-sub">Plain log of what the updater noticed and adjusted after every puzzle.</p>
+          <div class="log-list" id="log-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB 3: PLAYERS & LIMITS -->
+    <div id="panel-personas" role="tabpanel" aria-labelledby="tab-personas" hidden="until-found">
+      <div class="panel-wrap">
+        <div class="persona-grid" id="persona-cards"></div>
+
+        <section class="glass-panel limitations-card" aria-label="Known limits">
+          <h2 class="card-title">Known Limits</h2>
+          <p class="card-sub">What this demo shows clearly, and where you should stay skeptical.</p>
+          <div class="limitations-grid">
+            <div class="lim-box">
+              <h3>Simulated players, not real people</h3>
+              <p>Every score comes from prompted AI runs with fixed rules and miss limits (3, 4, or 6 in a row), not from human crossword solvers.</p>
+            </div>
+            <div class="lim-box">
+              <h3>One-shot guessing with no crossing hints</h3>
+              <p>Each player sees the blank grid and clues once and sends all guesses together. It cannot use confirmed crossing letters to unlock neighboring words like a person does.</p>
+            </div>
+            <div class="lim-box">
+              <h3>The AI already knows a lot</h3>
+              <p>Even when a player only gets headlines for outside topics, the underlying language model still has broad general knowledge, so it can solve more clues than a typical reader might.</p>
+            </div>
+            <div class="lim-box">
+              <h3>Small sample and API limits</h3>
+              <p>Results depend on free-tier Gemini rate limits, daily Guardian article availability, and just 5 training rounds across different news dates. Treat movement as a useful hint, not hard proof.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>NEWSGRID AI — Static export of public puzzles, Guardian links, and training logs.</span>
+      <span>No backend, no API keys, and no cached article text included.</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const DATA = window.NEWSGRID_DATA || { meta: {}, puzzles: [], improvement_log: [], strategy: null };
+      const GRID_SIZE = 9;
+      const TOPIC_LABELS = {
+        sports: "Sports",
+        entertainment: "Entertainment",
+        current_affairs: "Current Affairs",
+        other: "Other"
+      };
+      const PERSONA_LABELS = {
+        sports_fan: "Sports Fan",
+        entertainment_fan: "Entertainment Fan",
+        current_affairs_fan: "Current Affairs Fan"
+      };
+
+      const state = {
+        puzzleIdx: 0,
+        activeWordId: null,
+        direction: "across",
+        userGrid: {},
+        cellStatus: {},
+        revealedWords: new Set(),
+        replayTimer: null,
+        isReplaying: false,
+        chartsRendered: false
+      };
+
+      // ---- Accessible Tabs ----
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = tabs.map((t) => document.querySelector(`[aria-labelledby="${t.id}"]`));
+
+      function selectTab(tab, moveFocus) {
+        tabs.forEach((t, i) => {
+          const isSel = t === tab;
+          t.setAttribute("aria-selected", String(isSel));
+          t.tabIndex = isSel ? 0 : -1;
+          const panel = panels[i];
+          if (isSel) {
+            panel.hidden = false;
+            panel.tabIndex = 0;
+          } else {
+            panel.hidden = "until-found";
+            panel.removeAttribute("tabindex");
+          }
+        });
+        if (moveFocus) tab.focus();
+        if (tab.id === "tab-learn" && !state.chartsRendered) {
+          renderCharts();
+        }
+      }
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => selectTab(tab, false));
+        tab.addEventListener("keydown", (e) => {
+          let nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            selectTab(tabs[nextIdx], true);
+          }
+        });
+      });
+
+      panels.forEach((panel, idx) => {
+        panel.addEventListener("beforematch", () => selectTab(tabs[idx], false));
+      });
+
+      // ---- Helpers ----
+      function currentPuzzle() {
+        return DATA.puzzles[state.puzzleIdx] || null;
+      }
+
+      function wordCells(word) {
+        const coords = [];
+        for (let i = 0; i < word.length; i++) {
+          const r = word.row - 1 + (word.direction === "down" ? i : 0);
+          const c = word.col - 1 + (word.direction === "across" ? i : 0);
+          coords.push([r, c]);
+        }
+        return coords;
+      }
+
+      function buildCellMap(puzzle) {
+        const map = {};
+        puzzle.words.forEach((w) => {
+          wordCells(w).forEach(([r, c]) => {
+            const key = `${r},${c}`;
+            if (!map[key]) map[key] = [];
+            map[key].push(w);
+          });
+        });
+        return map;
+      }
+
+      function clueNumbersByCell(puzzle) {
+        const nums = {};
+        puzzle.words.forEach((w) => {
+          nums[`${w.row - 1},${w.col - 1}`] = w.number;
+        });
+        return nums;
+      }
+
+      function stopReplay() {
+        if (state.replayTimer) {
+          clearTimeout(state.replayTimer);
+          state.replayTimer = null;
+        }
+        state.isReplaying = false;
+        document.getElementById("btn-replay").hidden = false;
+        document.getElementById("btn-stop-replay").hidden = true;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function safeHref(url) {
+        try {
+          const parsed = new URL(url);
+          return (parsed.protocol === "https:" || parsed.protocol === "http:") ? parsed.href : "#";
+        } catch {
+          return "#";
+        }
+      }
+
+      // ---- Puzzle Selector & 3 Bold Scoreboard Tiles ----
+      function renderSelector() {
+        const container = document.getElementById("puzzle-selector");
+        container.innerHTML = "";
+        if (!DATA.puzzles.length) {
+          container.innerHTML = '<span class="missing-note">No puzzles exported yet. Run site/build_data.py first.</span>';
+          return;
+        }
+        DATA.puzzles.forEach((p, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "selector-pill";
+          btn.textContent = p.label;
+          btn.setAttribute("aria-pressed", String(idx === state.puzzleIdx));
+          btn.addEventListener("click", () => {
+            stopReplay();
+            state.puzzleIdx = idx;
+            state.userGrid = {};
+            state.cellStatus = {};
+            state.revealedWords = new Set();
+            const first = currentPuzzle().words[0];
+            state.activeWordId = first ? first.id : null;
+            state.direction = first ? first.direction : "across";
+            renderSelector();
+            renderPlayView();
+          });
+          container.appendChild(btn);
+        });
+
+        if (!DATA.meta.has_final_puzzles && DATA.meta.has_training_puzzles) {
+          const note = document.createElement("span");
+          note.className = "missing-note";
+          note.textContent = "Final 1-3 not generated yet";
+          container.appendChild(note);
+        }
+      }
+
+      function renderScoreboard(puzzle) {
+        const bar = document.getElementById("scoreboard");
+        bar.innerHTML = "";
+        if (!puzzle || !puzzle.plays.length) {
+          bar.innerHTML = '<span class="missing-note">No recorded player scores for this puzzle.</span>';
+          return;
+        }
+        const accentByPersona = {
+          sports_fan: "accent-emerald",
+          entertainment_fan: "accent-lavender",
+          current_affairs_fan: "accent-white"
+        };
+        puzzle.plays.forEach((play) => {
+          let statusHtml = '<span class="status-tag on-target">On target</span>';
+          if (play.words_solved >= 7) {
+            statusHtml = '<span class="status-tag too-easy">Too easy</span>';
+          } else if (play.words_solved < 5) {
+            statusHtml = '<span class="status-tag too-hard">Too hard</span>';
+          }
+          const quitHtml = play.gave_up ? '<span class="status-tag quit">Gave up</span>' : "";
+
+          const tile = document.createElement("div");
+          tile.className = `score-tile ${accentByPersona[play.persona] || "accent-lavender"}`;
+          tile.innerHTML =
+            `<div>` +
+              `<div class="score-tile-name">${escapeHtml(PERSONA_LABELS[play.persona] || play.persona)}</div>` +
+              `<div class="score-tile-meta">` +
+                `<span>Limit: ${play.miss_limit}</span>` +
+                statusHtml +
+                quitHtml +
+              `</div>` +
+            `</div>` +
+            `<div class="score-tile-value">${play.words_solved}/8</div>`;
+          bar.appendChild(tile);
+        });
+      }
+
+      // ---- Render Grid & Clues ----
+      function renderPlayView() {
+        const puzzle = currentPuzzle();
+        if (!puzzle) return;
+
+        document.getElementById("puzzle-date-badge").textContent = `News date: ${puzzle.news_date}`;
+        renderScoreboard(puzzle);
+
+        if (!state.activeWordId && puzzle.words.length) {
+          state.activeWordId = puzzle.words[0].id;
+          state.direction = puzzle.words[0].direction;
+        }
+
+        const cellMap = buildCellMap(puzzle);
+        const numbers = clueNumbersByCell(puzzle);
+        const activeWord = puzzle.words.find((w) => w.id === state.activeWordId) || puzzle.words[0];
+        const activeSet = new Set(activeWord ? wordCells(activeWord).map(([r, c]) => `${r},${c}`) : []);
+
+        document.getElementById("active-clue-id").textContent = activeWord ? activeWord.id : "--";
+        document.getElementById("active-clue-text").textContent = activeWord
+          ? `${activeWord.clue} (${activeWord.length} letters)`
+          : "Click a white square or clue to start solving.";
+
+        const board = document.getElementById("board");
+        board.innerHTML = "";
+        for (let r = 0; r < GRID_SIZE; r++) {
+          const rowStr = puzzle.grid[r] || "#########";
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const ch = rowStr[c];
+            const key = `${r},${c}`;
+            const cell = document.createElement("div");
+
+            if (ch === "#") {
+              cell.className = "cell block";
+              cell.setAttribute("aria-hidden", "true");
+              board.appendChild(cell);
+              continue;
+            }
+
+            const status = state.cellStatus[key];
+            cell.className = "cell playable" +
+              (activeSet.has(key) ? " in-word" : "") +
+              (status ? ` is-${status}` : "");
+            cell.dataset.key = key;
+
+            if (numbers[key]) {
+              const numEl = document.createElement("span");
+              numEl.className = "cell-num";
+              numEl.textContent = String(numbers[key]);
+              numEl.setAttribute("aria-hidden", "true");
+              cell.appendChild(numEl);
+            }
+
+            const input = document.createElement("input");
+            input.type = "text";
+            input.maxLength = 1;
+            input.className = "cell-input";
+            input.autocomplete = "off";
+            input.spellcheck = false;
+            input.inputMode = "text";
+            input.value = state.userGrid[key] || "";
+            input.dataset.r = String(r);
+            input.dataset.c = String(c);
+            const owning = cellMap[key] || [];
+            input.setAttribute(
+              "aria-label",
+              `Row ${r + 1}, Column ${c + 1}${owning.length ? ", " + owning.map((w) => w.id).join(" and ") : ""}`
+            );
+
+            input.addEventListener("focus", () => {
+              selectCellWord(r, c, cellMap, false);
+              highlightActive();
+            });
+            input.addEventListener("click", () => {
+              if (cell.classList.contains("is-active") && owning.length > 1) {
+                selectCellWord(r, c, cellMap, true);
+                highlightActive();
+              }
+            });
+            input.addEventListener("keydown", (e) => handleGridKey(e, r, c, puzzle, cellMap));
+            input.addEventListener("input", (e) => {
+              const val = (e.target.value || "").replace(/[^a-zA-Z]/g, "").toUpperCase().slice(-1);
+              e.target.value = val;
+              state.userGrid[key] = val;
+              delete state.cellStatus[key];
+              cell.classList.remove("is-correct", "is-wrong", "is-revealed");
+              if (val) moveAlongWord(r, c, 1, puzzle);
+            });
+
+            cell.appendChild(input);
+            board.appendChild(cell);
+          }
+        }
+
+        renderClues(puzzle, activeWord ? activeWord.id : null);
+        resetReplayReadout(puzzle);
+      }
+
+      function selectCellWord(r, c, cellMap, toggle) {
+        const owning = cellMap[`${r},${c}`] || [];
+        if (!owning.length) return;
+        if (toggle && owning.length > 1) {
+          const other = owning.find((w) => w.id !== state.activeWordId);
+          if (other) {
+            state.activeWordId = other.id;
+            state.direction = other.direction;
+            return;
+          }
+        }
+        const sameDir = owning.find((w) => w.direction === state.direction);
+        const chosen = sameDir || owning[0];
+        state.activeWordId = chosen.id;
+        state.direction = chosen.direction;
+      }
+
+      function highlightActive() {
+        const puzzle = currentPuzzle();
+        if (!puzzle) return;
+        const activeWord = puzzle.words.find((w) => w.id === state.activeWordId);
+        const activeSet = new Set(activeWord ? wordCells(activeWord).map(([r, c]) => `${r},${c}`) : []);
+        const focusedEl = document.activeElement;
+        const focusedKey = focusedEl && focusedEl.classList.contains("cell-input")
+          ? `${focusedEl.dataset.r},${focusedEl.dataset.c}`
+          : null;
+
+        document.querySelectorAll(".cell.playable").forEach((cell) => {
+          const key = cell.dataset.key;
+          cell.classList.toggle("in-word", activeSet.has(key));
+          cell.classList.toggle("is-active", key === focusedKey);
+        });
+
+        document.getElementById("active-clue-id").textContent = activeWord ? activeWord.id : "--";
+        document.getElementById("active-clue-text").textContent = activeWord
+          ? `${activeWord.clue} (${activeWord.length} letters)`
+          : "Click a white square or clue to start solving.";
+
+        document.querySelectorAll(".clue-card").forEach((card) => {
+          card.classList.toggle("is-active", card.dataset.wordId === state.activeWordId);
+        });
+      }
+
+      function focusCell(r, c) {
+        const target = document.querySelector(`.cell-input[data-r="${r}"][data-c="${c}"]`);
+        if (target) target.focus();
+      }
+
+      function moveAlongWord(r, c, step, puzzle) {
+        const word = puzzle.words.find((w) => w.id === state.activeWordId);
+        if (!word) return;
+        const coords = wordCells(word);
+        const idx = coords.findIndex(([cr, cc]) => cr === r && cc === c);
+        const nextIdx = idx + step;
+        if (nextIdx >= 0 && nextIdx < coords.length) {
+          focusCell(coords[nextIdx][0], coords[nextIdx][1]);
+        }
+      }
+
+      function moveSpatial(r, c, dr, dc, puzzle) {
+        let nr = r + dr;
+        let nc = c + dc;
+        while (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
+          if (puzzle.grid[nr][nc] !== "#") {
+            focusCell(nr, nc);
+            return;
+          }
+          nr += dr;
+          nc += dc;
+        }
+      }
+
+      function handleGridKey(e, r, c, puzzle, cellMap) {
+        const key = `${r},${c}`;
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          state.direction = "across";
+          moveSpatial(r, c, 0, 1, puzzle);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          state.direction = "across";
+          moveSpatial(r, c, 0, -1, puzzle);
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          state.direction = "down";
+          moveSpatial(r, c, 1, 0, puzzle);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          state.direction = "down";
+          moveSpatial(r, c, -1, 0, puzzle);
+        } else if (e.key === " ") {
+          e.preventDefault();
+          selectCellWord(r, c, cellMap, true);
+          highlightActive();
+        } else if (e.key === "Tab") {
+          e.preventDefault();
+          const ordered = [...puzzle.words].sort((a, b) =>
+            a.direction === b.direction ? a.number - b.number : a.direction.localeCompare(b.direction)
+          );
+          const idx = ordered.findIndex((w) => w.id === state.activeWordId);
+          const next = ordered[(idx + (e.shiftKey ? -1 : 1) + ordered.length) % ordered.length];
+          if (next) {
+            state.activeWordId = next.id;
+            state.direction = next.direction;
+            focusCell(next.row - 1, next.col - 1);
+          }
+        } else if (e.key === "Backspace") {
+          if (!state.userGrid[key]) {
+            e.preventDefault();
+            moveAlongWord(r, c, -1, puzzle);
+          } else {
+            state.userGrid[key] = "";
+            delete state.cellStatus[key];
+          }
+        }
+      }
+
+      function renderClues(puzzle, activeWordId) {
+        const acrossList = document.getElementById("clues-across");
+        const downList = document.getElementById("clues-down");
+        acrossList.innerHTML = "";
+        downList.innerHTML = "";
+
+        const sorted = [...puzzle.words].sort((a, b) => a.number - b.number);
+        sorted.forEach((word) => {
+          const li = document.createElement("li");
+          const card = document.createElement("div");
+          card.className = "clue-card" + (word.id === activeWordId ? " is-active" : "");
+          card.dataset.wordId = word.id;
+
+          const revealed = state.revealedWords.has(word.id);
+          const sourceHtml = revealed && word.source && word.source.title
+            ? `<div class="clue-source">
+                 <span class="clue-source-ans">${escapeHtml(word.answer)}</span>
+                 <span>${escapeHtml(word.source.published_date)}</span><br>
+                 <a href="${escapeHtml(safeHref(word.source.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(word.source.title)}</a>
+               </div>`
+            : "";
+
+          card.innerHTML =
+            `<button type="button" class="clue-trigger">` +
+              `<div class="clue-meta">` +
+                `<span class="clue-id-len">${escapeHtml(word.id)} <span class="clue-len">${word.length} letters</span></span>` +
+                `<span class="pill pill-${escapeHtml(word.topic)}">${escapeHtml(TOPIC_LABELS[word.topic] || word.topic)}</span>` +
+              `</div>` +
+              `<p class="clue-text">${escapeHtml(word.clue)}</p>` +
+            `</button>` +
+            sourceHtml;
+
+          card.querySelector(".clue-trigger").addEventListener("click", () => {
+            state.activeWordId = word.id;
+            state.direction = word.direction;
+            focusCell(word.row - 1, word.col - 1);
+          });
+
+          li.appendChild(card);
+          (word.direction === "across" ? acrossList : downList).appendChild(li);
+        });
+      }
+
+      // ---- Action Buttons ----
+      document.getElementById("btn-check").addEventListener("click", () => {
+        stopReplay();
+        const puzzle = currentPuzzle();
+        if (!puzzle) return;
+        state.cellStatus = {};
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const expected = puzzle.grid[r][c];
+            if (expected === "#") continue;
+            const key = `${r},${c}`;
+            const val = (state.userGrid[key] || "").toUpperCase();
+            if (!val) continue;
+            state.cellStatus[key] = val === expected ? "correct" : "wrong";
+          }
+        }
+        renderPlayView();
+      });
+
+      document.getElementById("btn-reveal-word").addEventListener("click", () => {
+        stopReplay();
+        const puzzle = currentPuzzle();
+        if (!puzzle) return;
+        const word = puzzle.words.find((w) => w.id === state.activeWordId) || puzzle.words[0];
+        if (!word) return;
+        wordCells(word).forEach(([r, c], idx) => {
+          const key = `${r},${c}`;
+          state.userGrid[key] = word.answer[idx];
+          state.cellStatus[key] = "revealed";
+        });
+        state.revealedWords.add(word.id);
+        renderPlayView();
+      });
+
+      document.getElementById("btn-reveal-all").addEventListener("click", () => {
+        stopReplay();
+        const puzzle = currentPuzzle();
+        if (!puzzle) return;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (puzzle.grid[r][c] === "#") continue;
+            const key = `${r},${c}`;
+            state.userGrid[key] = puzzle.grid[r][c];
+            state.cellStatus[key] = "revealed";
+          }
+        }
+        puzzle.words.forEach((w) => state.revealedWords.add(w.id));
+        renderPlayView();
+      });
+
+      document.getElementById("btn-clear").addEventListener("click", () => {
+        stopReplay();
+        state.userGrid = {};
+        state.cellStatus = {};
+        state.revealedWords = new Set();
+        renderPlayView();
+      });
+
+      // ---- Replay Animation ----
+      function resetReplayReadout(puzzle) {
+        const persona = document.getElementById("replay-persona").value;
+        const play = puzzle && puzzle.plays.find((p) => p.persona === persona);
+        const limit = play ? play.miss_limit : (DATA.meta.personas?.[persona]?.miss_limit || "--");
+        document.getElementById("replay-message").textContent = play
+          ? `Ready to replay ${PERSONA_LABELS[persona] || persona} (${play.words_solved}/8 solved, ${play.gave_up ? "gave up" : "finished"}).`
+          : "No recorded run for this player.";
+        document.getElementById("replay-solved").textContent = "Solved: 0/8";
+        document.getElementById("replay-streak").textContent = `Miss Streak: 0 / ${limit}`;
+        document.getElementById("replay-streak").className = "metric-pill";
+        const badge = document.getElementById("replay-badge");
+        badge.hidden = true;
+        badge.className = "metric-pill";
+      }
+
+      document.getElementById("replay-persona").addEventListener("change", () => {
+        stopReplay();
+        resetReplayReadout(currentPuzzle());
+      });
+
+      document.getElementById("btn-stop-replay").addEventListener("click", stopReplay);
+
+      document.getElementById("btn-replay").addEventListener("click", () => {
+        stopReplay();
+        const puzzle = currentPuzzle();
+        if (!puzzle) return;
+        const persona = document.getElementById("replay-persona").value;
+        const play = puzzle.plays.find((p) => p.persona === persona);
+        if (!play || !play.attempts.length) return;
+
+        state.userGrid = {};
+        state.cellStatus = {};
+        state.revealedWords = new Set();
+        renderPlayView();
+
+        const fast = document.getElementById("replay-speed").value === "fast";
+        const charDelay = fast ? 35 : 95;
+        const wordPause = fast ? 180 : 480;
+
+        state.isReplaying = true;
+        document.getElementById("btn-replay").hidden = true;
+        document.getElementById("btn-stop-replay").hidden = false;
+
+        let solvedSoFar = 0;
+        let attIdx = 0;
+        const wordsById = Object.fromEntries(puzzle.words.map((w) => [w.id, w]));
+
+        function nextAttempt() {
+          if (!state.isReplaying) return;
+          if (attIdx >= play.attempts.length) {
+            const badge = document.getElementById("replay-badge");
+            badge.hidden = false;
+            badge.textContent = play.gave_up ? "Gave Up" : "Finished";
+            badge.className = "metric-pill " + (play.gave_up ? "danger" : "success");
+            document.getElementById("replay-message").textContent =
+              `${PERSONA_LABELS[persona]} ${play.gave_up ? "stopped after hitting the miss limit" : "finished all clues"} with ${play.words_solved}/8 solved.`;
+            stopReplay();
+            return;
+          }
+
+          const att = play.attempts[attIdx++];
+          const word = wordsById[att.word];
+          if (!word) {
+            state.replayTimer = setTimeout(nextAttempt, 60);
+            return;
+          }
+
+          state.activeWordId = word.id;
+          state.direction = word.direction;
+          highlightActive();
+
+          const coords = wordCells(word);
+          const guess = att.guess || "";
+          document.getElementById("replay-message").textContent =
+            `${PERSONA_LABELS[persona]} tries ${word.id} (${word.length} letters): ${guess ? guess : "(skipped)"}`;
+
+          let charIdx = 0;
+          function stepChar() {
+            if (!state.isReplaying) return;
+            if (charIdx < coords.length) {
+              const [r, c] = coords[charIdx];
+              const key = `${r},${c}`;
+              const letter = guess[charIdx] || "";
+              if (letter) {
+                state.userGrid[key] = letter;
+                const input = document.querySelector(`.cell-input[data-r="${r}"][data-c="${c}"]`);
+                if (input) input.value = letter;
+                const cell = document.querySelector(`.cell.playable[data-key="${key}"]`);
+                if (cell) {
+                  cell.classList.add("replay-pulse");
+                  setTimeout(() => cell.classList.remove("replay-pulse"), 180);
+                }
+              }
+              charIdx++;
+              state.replayTimer = setTimeout(stepChar, guess ? charDelay : 25);
+            } else {
+              coords.forEach(([r, c]) => {
+                const key = `${r},${c}`;
+                const cell = document.querySelector(`.cell.playable[data-key="${key}"]`);
+                if (att.correct) {
+                  state.cellStatus[key] = "correct";
+                  if (cell) { cell.classList.remove("is-wrong"); cell.classList.add("is-correct"); }
+                } else if (state.cellStatus[key] !== "correct") {
+                  state.cellStatus[key] = "wrong";
+                  if (cell) cell.classList.add("is-wrong");
+                }
+              });
+
+              if (att.correct) solvedSoFar++;
+              document.getElementById("replay-solved").textContent = `Solved: ${solvedSoFar}/8`;
+              const streakEl = document.getElementById("replay-streak");
+              streakEl.textContent = `Miss Streak: ${att.streak_after} / ${att.miss_limit}`;
+              streakEl.className = "metric-pill" + (att.streak_after >= att.miss_limit ? " danger" : "");
+
+              state.replayTimer = setTimeout(nextAttempt, wordPause);
+            }
+          }
+
+          stepChar();
+        }
+
+        nextAttempt();
+      });
+
+      // ---- Tab 2: How It Improved ----
+      function renderLearningSummary() {
+        const log = DATA.improvement_log || [];
+        const strat = DATA.strategy;
+        const kpiEl = document.getElementById("learn-kpis");
+
+        let totalPlays = 0;
+        let bandHits = 0;
+        log.forEach((entry) => {
+          (entry.persona_results || []).forEach((pr) => {
+            totalPlays++;
+            if (pr.words_solved >= 5 && pr.words_solved <= 6) bandHits++;
+          });
+        });
+
+        const latestSpec = strat ? strat.clue_specificity : "--";
+        const latestHW = strat ? strat.headline_accessibility_weight : "--";
+        const latestBW = strat ? strat.body_info_weight : "--";
+
+        kpiEl.innerHTML =
+          `<div class="kpi-card coral"><div class="kpi-label">Rounds Run</div><div class="kpi-value">${log.length}</div><div class="kpi-sub">Different news days</div></div>` +
+          `<div class="kpi-card white"><div class="kpi-label">Clue Specificity</div><div class="kpi-value">${latestSpec}</div><div class="kpi-sub">Ranges from 0.1 to 1.0</div></div>` +
+          `<div class="kpi-card lavender"><div class="kpi-label">Headline / Body</div><div class="kpi-value">${latestHW} / ${latestBW}</div><div class="kpi-sub">Current access weights</div></div>` +
+          `<div class="kpi-card white"><div class="kpi-label">In 5-6 Zone</div><div class="kpi-value">${bandHits}/${totalPlays}</div><div class="kpi-sub">Player runs on target</div></div>`;
+
+        const tbody = document.querySelector("#learn-table tbody");
+        tbody.innerHTML = "";
+        log.forEach((entry) => {
+          const byP = Object.fromEntries((entry.persona_results || []).map((r) => [r.persona, r]));
+          const sa = entry.strategy_after || {};
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            `<td><strong>Round ${entry.round}</strong></td>` +
+            `<td>${escapeHtml(entry.news_date)}</td>` +
+            `<td>${byP.sports_fan ? `${byP.sports_fan.words_solved}/8${byP.sports_fan.gave_up ? " (quit)" : ""}` : "--"}</td>` +
+            `<td>${byP.entertainment_fan ? `${byP.entertainment_fan.words_solved}/8${byP.entertainment_fan.gave_up ? " (quit)" : ""}` : "--"}</td>` +
+            `<td>${byP.current_affairs_fan ? `${byP.current_affairs_fan.words_solved}/8${byP.current_affairs_fan.gave_up ? " (quit)" : ""}` : "--"}</td>` +
+            `<td>${sa.clue_specificity !== undefined ? sa.clue_specificity : "--"}</td>` +
+            `<td>${sa.headline_accessibility_weight !== undefined ? sa.headline_accessibility_weight : "--"}</td>` +
+            `<td>${sa.body_info_weight !== undefined ? sa.body_info_weight : "--"}</td>`;
+          tbody.appendChild(tr);
+        });
+
+        const list = document.getElementById("log-list");
+        list.innerHTML = "";
+        if (!log.length) {
+          list.innerHTML = '<p class="card-sub">No improvement log entries exported yet.</p>';
+          return;
+        }
+        log.forEach((entry) => {
+          const div = document.createElement("div");
+          div.className = "log-item";
+          const changes = (entry.actual_changes || []).map((c) => `<li>${escapeHtml(c)}</li>`).join("");
+          const probs = (entry.identified_problems || []).map((p) => escapeHtml(p)).join(" ");
+          div.innerHTML =
+            `<div class="log-head">` +
+              `<span class="log-round">Round ${entry.round} - ${escapeHtml(entry.news_date)}</span>` +
+              `<span class="pill pill-other">${escapeHtml(entry.puzzle_id || "")}</span>` +
+            `</div>` +
+            (probs ? `<p><strong>What happened:</strong> ${probs}</p>` : "") +
+            `<ul>${changes}</ul>`;
+          list.appendChild(div);
+        });
+      }
+
+      function renderCharts() {
+        const log = DATA.improvement_log || [];
+        if (typeof window.Chart === "undefined") {
+          document.querySelectorAll(".chart-box").forEach((box) => {
+            box.innerHTML = '<div class="chart-fallback">Charts could not load offline. See the numbers table below.</div>';
+          });
+          state.chartsRendered = true;
+          return;
+        }
+        if (!log.length) return;
+
+        const gridColor = "rgba(255, 255, 255, 0.14)";
+        const tickColor = "rgba(255, 255, 255, 0.86)";
+        const labels = log.map((e) => `R${e.round} (${e.news_date.slice(5)})`);
+        const paramLabels = ["Start", ...labels];
+
+        const sharedScales = (min, max, step, title) => ({
+          x: {
+            ticks: { color: tickColor, font: { family: "Inter, sans-serif", size: 12 } },
+            grid: { color: "rgba(255, 255, 255, 0.06)" }
+          },
+          y: {
+            min,
+            max,
+            ticks: { color: tickColor, stepSize: step, font: { family: "Inter, sans-serif", size: 12 } },
+            grid: { color: gridColor },
+            title: title ? { display: true, text: title, color: tickColor, font: { family: "Inter, sans-serif", size: 12 } } : { display: false }
+          }
+        });
+
+        const sharedPlugins = {
+          legend: {
+            position: "bottom",
+            labels: {
+              color: tickColor,
+              usePointStyle: true,
+              boxWidth: 10,
+              padding: 16,
+              font: { family: "Inter, sans-serif", size: 12, weight: "600" }
+            }
+          },
+          tooltip: {
+            backgroundColor: "#1E1B4B",
+            titleColor: "#FFFFFF",
+            bodyColor: "#E0E7FF",
+            borderColor: "rgba(255,255,255,0.2)",
+            borderWidth: 1,
+            padding: 10
+          }
+        };
+
+        const targetBandPlugin = {
+          id: "targetBand",
+          beforeDatasetsDraw(chart) {
+            const { ctx, chartArea, scales } = chart;
+            if (!chartArea || !scales.y) return;
+            const yTop = scales.y.getPixelForValue(6);
+            const yBot = scales.y.getPixelForValue(5);
+            ctx.save();
+            ctx.fillStyle = "rgba(52, 211, 153, 0.22)";
+            ctx.fillRect(chartArea.left, yTop, chartArea.right - chartArea.left, yBot - yTop);
+            ctx.strokeStyle = "rgba(52, 211, 153, 0.8)";
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(chartArea.left, yTop);
+            ctx.lineTo(chartArea.right, yTop);
+            ctx.moveTo(chartArea.left, yBot);
+            ctx.lineTo(chartArea.right, yBot);
+            ctx.stroke();
+            ctx.fillStyle = "#D1FAE5";
+            ctx.font = "700 11px Inter, sans-serif";
+            ctx.fillText("Target 5-6", chartArea.left + 8, yTop + 15);
+            ctx.restore();
+          }
+        };
+
+        const floorLinePlugin = {
+          id: "floorLine",
+          beforeDatasetsDraw(chart) {
+            const { ctx, chartArea, scales } = chart;
+            if (!chartArea || !scales.y) return;
+            const yFloor = scales.y.getPixelForValue(0.15);
+            ctx.save();
+            ctx.strokeStyle = "#F97316";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(chartArea.left, yFloor);
+            ctx.lineTo(chartArea.right, yFloor);
+            ctx.stroke();
+            ctx.fillStyle = "#FFEDD5";
+            ctx.font = "700 11px Inter, sans-serif";
+            ctx.fillText("0.15 minimum floor", chartArea.left + 8, yFloor - 7);
+            ctx.restore();
+          }
+        };
+
+        const seriesFor = (persona) => log.map((e) => {
+          const found = (e.persona_results || []).find((r) => r.persona === persona);
+          return found ? found.words_solved : null;
+        });
+
+        new window.Chart(document.getElementById("chart-personas"), {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Sports Fan",
+                data: seriesFor("sports_fan"),
+                borderColor: "#34D399",
+                backgroundColor: "#34D399",
+                tension: 0.25,
+                borderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7
+              },
+              {
+                label: "Entertainment Fan",
+                data: seriesFor("entertainment_fan"),
+                borderColor: "#F472B6",
+                backgroundColor: "#F472B6",
+                tension: 0.25,
+                borderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7
+              },
+              {
+                label: "Current Affairs Fan",
+                data: seriesFor("current_affairs_fan"),
+                borderColor: "#FBBF24",
+                backgroundColor: "#FBBF24",
+                tension: 0.25,
+                borderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: sharedScales(0, 8, 1, "Words Solved"),
+            plugins: sharedPlugins
+          },
+          plugins: [targetBandPlugin]
+        });
+
+        const initStrat = log[0].strategy_before || {};
+        new window.Chart(document.getElementById("chart-params"), {
+          type: "line",
+          data: {
+            labels: paramLabels,
+            datasets: [
+              {
+                label: "Clue Specificity",
+                data: [initStrat.clue_specificity, ...log.map((e) => e.strategy_after?.clue_specificity)],
+                borderColor: "#F97316",
+                backgroundColor: "#F97316",
+                tension: 0.25,
+                borderWidth: 3,
+                pointRadius: 4
+              },
+              {
+                label: "Headline Weight",
+                data: [initStrat.headline_accessibility_weight, ...log.map((e) => e.strategy_after?.headline_accessibility_weight)],
+                borderColor: "#34D399",
+                backgroundColor: "#34D399",
+                tension: 0.25,
+                borderWidth: 2.5,
+                pointRadius: 4
+              },
+              {
+                label: "Body Weight",
+                data: [initStrat.body_info_weight, ...log.map((e) => e.strategy_after?.body_info_weight)],
+                borderColor: "#F472B6",
+                backgroundColor: "#F472B6",
+                tension: 0.25,
+                borderWidth: 2.5,
+                pointRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: sharedScales(0, 1, 0.2, null),
+            plugins: sharedPlugins
+          }
+        });
+
+        new window.Chart(document.getElementById("chart-topics"), {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Sports",
+                data: log.map((e) => e.strategy_after?.topic_weights?.sports),
+                borderColor: "#34D399",
+                backgroundColor: "#34D399",
+                tension: 0.25,
+                borderWidth: 2.5,
+                pointRadius: 4
+              },
+              {
+                label: "Entertainment",
+                data: log.map((e) => e.strategy_after?.topic_weights?.entertainment),
+                borderColor: "#F472B6",
+                backgroundColor: "#F472B6",
+                tension: 0.25,
+                borderWidth: 2.5,
+                pointRadius: 4
+              },
+              {
+                label: "Current Affairs",
+                data: log.map((e) => e.strategy_after?.topic_weights?.current_affairs),
+                borderColor: "#FBBF24",
+                backgroundColor: "#FBBF24",
+                tension: 0.25,
+                borderWidth: 2.5,
+                pointRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              ...sharedScales(0, 0.6, 0.15, null),
+              y: {
+                min: 0,
+                max: 0.6,
+                ticks: {
+                  color: tickColor,
+                  stepSize: 0.15,
+                  callback: (v) => Number(v).toFixed(2),
+                  font: { family: "Inter, sans-serif", size: 12 }
+                },
+                grid: { color: gridColor }
+              }
+            },
+            plugins: sharedPlugins
+          },
+          plugins: [floorLinePlugin]
+        });
+
+        state.chartsRendered = true;
+      }
+
+      // ---- Tab 3: Players & Limits ----
+      function renderPersonas() {
+        const container = document.getElementById("persona-cards");
+        const meta = DATA.meta.personas || {};
+        const order = ["sports_fan", "entertainment_fan", "current_affairs_fan"];
+
+        container.innerHTML = "";
+        order.forEach((persona) => {
+          const info = meta[persona] || { miss_limit: 0, full_access_topics: [], headline_only_topics: [] };
+          const topicKey = persona.replace("_fan", "");
+
+          let sum = 0;
+          let count = 0;
+          let quitCount = 0;
+          DATA.puzzles.forEach((p) => {
+            const pl = p.plays.find((x) => x.persona === persona);
+            if (pl) {
+              sum += pl.words_solved;
+              count++;
+              if (pl.gave_up) quitCount++;
+            }
+          });
+          const avg = count ? (sum / count).toFixed(2) : "--";
+
+          const fullPills = (info.full_access_topics || [])
+            .map((t) => `<span class="pill pill-${escapeHtml(t)}">${escapeHtml(TOPIC_LABELS[t])} (Full article)</span>`)
+            .join(" ");
+          const headPills = (info.headline_only_topics || [])
+            .map((t) => `<span class="pill pill-${escapeHtml(t)}">${escapeHtml(TOPIC_LABELS[t])} (Headline only)</span>`)
+            .join(" ");
+
+          const card = document.createElement("article");
+          card.className = `glass-panel persona-card ${topicKey}`;
+          card.innerHTML =
+            `<h3>${escapeHtml(PERSONA_LABELS[persona])}</h3>` +
+            `<div class="persona-stat-row">` +
+              `<span class="metric-pill">Miss limit: ${info.miss_limit}</span>` +
+              `<span class="metric-pill">Average: ${avg}/8</span>` +
+              `<span class="metric-pill">Gave up: ${quitCount}/${count}</span>` +
+            `</div>` +
+            `<div class="access-box">` +
+              `<div class="access-label">Can read full articles on</div>` +
+              `<div>${fullPills}</div>` +
+              `<div class="access-label" style="margin-top:10px">Only sees headlines on</div>` +
+              `<div style="display:flex;flex-wrap:wrap;gap:6px">${headPills}</div>` +
+            `</div>` +
+            `<div class="payload-label">Illustrative payload schema</div>` +
+            `<pre class="payload-code" aria-label="Illustrative payload schema for this player">{
+  "puzzle": {
+    "blank_grid": ["____#____", ...],
+    "clues": [{ "id", "direction", "row", "col", "length", "clue", "topic" }]
+  },
+  "hidden": "answers, source URLs, and outside article bodies are blocked",
+  "news_access": "full body only for ${escapeHtml((info.full_access_topics || [])[0] || "")}"
+}</pre>`;
+          container.appendChild(card);
+        });
+      }
+
+      // ---- Init ----
+      renderSelector();
+      renderPlayView();
+      renderLearningSummary();
+      renderPersonas();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+{
+  "puzzle_id": "round-3",
+  "news_date": "2026-12-26",
+  "grid": [
+    "####TAIZ#",
+    "I#O#U####",
+    "R#A#S####",
+    "AZTECA###",
+    "O#E#A##B#",
+    "LISANDRO#",
+    "A###Y##L#",
+    "#######A#",
+    "##ALTMAN#"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 1,
+      "col": 5,
+      "answer": "TAIZ",
+      "clue": "Yemeni city where a Houthi drone strike reportedly killed seven at a school",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Houthi drone strike reportedly kills seven at school in Yemeni city of Taiz",
+        "url": "https://www.theguardian.com/world/2026/dec/26/houthi-drone-strike-reportedly-kills-seven-at-school-in-yemeni-city-of-taiz",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "1D",
+      "direction": "down",
+      "row": 1,
+      "col": 5,
+      "answer": "TUSCANY",
+      "clue": "Italian region where thirty thousand wine bottles were stolen from a Bargino cellar",
+      "topic": "current_affairs",
+      "source": {
+        "title": "The great Italian wine heist: who stole 30,000 bottles from high-end winery?",
+        "url": "https://www.theguardian.com/world/2026/dec/26/great-italian-wine-heist-30000-bottles-crime-marchesi-antinori",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 2,
+      "col": 1,
+      "answer": "IRAOLA",
+      "clue": "Manager left fuming after Egan scored a controversial Hull equalizer against Liverpool",
+      "topic": "sports",
+      "source": {
+        "title": "Liverpool’s Iraola left fuming as Egan earns Hull point with controversial goal",
+        "url": "https://www.theguardian.com/football/2026/dec/26/hull-liverpool-premier-league-match-report",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "3D",
+      "direction": "down",
+      "row": 2,
+      "col": 3,
+      "answer": "OATES",
+      "clue": "Icehouse co-writer John whose account of naming the track Electric Blue was disputed",
+      "topic": "entertainment",
+      "source": {
+        "title": "Iva Davies from Icehouse: ‘It was extraordinary after 30-odd years to meet Robert from Poland!’",
+        "url": "https://www.theguardian.com/culture/2026/dec/27/iva-davies-from-icehouse-meets-fan-robert-from-poland",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "4A",
+      "direction": "across",
+      "row": 4,
+      "col": 1,
+      "answer": "AZTECA",
+      "clue": "Fabled stadium cited alongside operatic drama between Mexico and England",
+      "topic": "sports",
+      "source": {
+        "title": "Premier League is tighter than ever but Guardiola’s perpetual revolution is missed | Jonathan Wilson",
+        "url": "https://www.theguardian.com/football/2026/dec/26/premier-league-tighter-than-ever-pep-guardiola-football",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "5D",
+      "direction": "down",
+      "row": 5,
+      "col": 8,
+      "answer": "BOLAN",
+      "clue": "Tyrannosaurus Rex musician whose lyric inspired the track Electric Blue",
+      "topic": "entertainment",
+      "source": {
+        "title": "Iva Davies from Icehouse: ‘It was extraordinary after 30-odd years to meet Robert from Poland!’",
+        "url": "https://www.theguardian.com/culture/2026/dec/27/iva-davies-from-icehouse-meets-fan-robert-from-poland",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 6,
+      "col": 1,
+      "answer": "LISANDRO",
+      "clue": "Defender Martinez sidelined alongside De Ligt ahead of United's Forest clash",
+      "topic": "sports",
+      "source": {
+        "title": "Manchester United’s tussle with Forest a ‘must-win’, says Pochettino",
+        "url": "https://www.theguardian.com/football/2026/dec/26/manchester-united-forest-must-win-pochettino-premier-league",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 9,
+      "col": 3,
+      "answer": "ALTMAN",
+      "clue": "OpenAI executive whose dramatic 2023 firing is depicted in Luca Guadagnino's film Artificial",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Cash for cachet: tech bros are buying their way into fashion and film",
+        "url": "https://www.theguardian.com/technology/2026/dec/26/tech-bros-buying-their-way-into-fashion-film-silicon-valley",
+        "published_date": "2026-12-26"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "2D",
+          "guess": "IRAOLA"
+        },
+        {
+          "word": "4A",
+          "guess": "AZTECA"
+        },
+        {
+          "word": "6A",
+          "guess": "LISANDRO"
+        },
+        {
+          "word": "1A",
+          "guess": "TAIZ"
+        },
+        {
+          "word": "1D",
+          "guess": "TUSCANY"
+        },
+        {
+          "word": "3D",
+          "guess": "DAVIS"
+        },
+        {
+          "word": "5D",
+          "guess": "BOLAN"
+        },
+        {
+          "word": "7A",
+          "guess": "ALTMAN"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 7
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "3D",
+          "guess": "DAVIS"
+        },
+        {
+          "word": "5D",
+          "guess": "BOLAN"
+        },
+        {
+          "word": "1A",
+          "guess": "TAIZ"
+        },
+        {
+          "word": "1D",
+          "guess": "TUSCANY"
+        },
+        {
+          "word": "2D",
+          "guess": ""
+        },
+        {
+          "word": "4A",
+          "guess": "AZTECA"
+        },
+        {
+          "word": "6A",
+          "guess": "MARTINEZ"
+        },
+        {
+          "word": "7A",
+          "guess": "ALTMAN"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "TAIZ"
+        },
+        {
+          "word": "1D",
+          "guess": "TOSCANA"
+        },
+        {
+          "word": "7A",
+          "guess": "ALTMAN"
+        },
+        {
+          "word": "2D",
+          "guess": "IRAOLA"
+        },
+        {
+          "word": "3D",
+          "guess": "DAVIE"
+        },
+        {
+          "word": "4A",
+          "guess": "AZTECA"
+        },
+        {
+          "word": "5D",
+          "guess": "BOLAN"
+        },
+        {
+          "word": "6A",
+          "guess": "MARTINEZ"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    }
+  ]
+}

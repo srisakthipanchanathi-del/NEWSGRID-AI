@@ -1,0 +1,1411 @@
+=== FILE: config.py ===
+"""Central configuration and assignment constants for NEWSGRID AI."""
+
+import os
+from pathlib import Path
+from typing import Dict, Set
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
+
+DATA_DIR = BASE_DIR / "data"
+CACHE_DIR = DATA_DIR / "cache"
+TRAINING_DIR = DATA_DIR / "training"
+FINAL_DIR = DATA_DIR / "final"
+LOGS_DIR = BASE_DIR / "logs"
+STATE_DIR = BASE_DIR / "state"
+
+for _directory in (
+    DATA_DIR,
+    CACHE_DIR,
+    TRAINING_DIR,
+    FINAL_DIR,
+    LOGS_DIR,
+    STATE_DIR,
+):
+    _directory.mkdir(parents=True, exist_ok=True)
+
+GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+PRIMARY_MODEL: str = os.getenv("PRIMARY_MODEL", "gemini-3.8-flash")
+FAST_MODEL: str = os.getenv("FAST_MODEL", "gemini-3.5-flash-lite")
+
+GRID_SIZE: int = 9
+WORD_COUNT: int = 8
+MIN_WORD_LENGTH: int = 3
+MAX_WORD_LENGTH: int = 9
+
+PERSONA_MISS_LIMITS: Dict[str, int] = {
+    "sports_fan": 3,
+    "entertainment_fan": 4,
+    "current_affairs_fan": 6,
+}
+
+PERSONA_FULL_ACCESS_TOPICS: Dict[str, Set[str]] = {
+    "sports_fan": {"sports"},
+    "entertainment_fan": {"entertainment"},
+    "current_affairs_fan": {"current_affairs"},
+}
+
+ALLOWED_TOPICS: Set[str] = {
+    "sports",
+    "entertainment",
+    "current_affairs",
+    "other",
+}
+
+TARGET_SOLVED_MIN: int = 5
+TARGET_SOLVED_MAX: int = 6
+
+STRATEGY_FILE: Path = STATE_DIR / "strategy.json"
+IMPROVEMENT_LOG_FILE: Path = LOGS_DIR / "improvement_log.json"
+OFFICIAL_VALIDATOR: Path = BASE_DIR / "check_puzzle.py"
+
+=== FILE: models/contracts.py ===
+"""Strict data-isolation contracts between Creator/Judge and Player agents."""
+
+from typing import Dict, List, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from config import (
+    ALLOWED_TOPICS,
+    GRID_SIZE,
+    MAX_WORD_LENGTH,
+    MIN_WORD_LENGTH,
+    PERSONA_FULL_ACCESS_TOPICS,
+    WORD_COUNT,
+)
+from models.schemas import ArticleSource, Direction, PersonaName, Topic
+
+
+def _default_topic_weights() -> Dict[Topic, float]:
+    return {
+        "sports": 0.25,
+        "entertainment": 0.25,
+        "current_affairs": 0.25,
+        "other": 0.25,
+    }
+
+
+class NewsArticle(BaseModel):
+    """Full fetched news article available only to the Creator/pipeline layer."""
+
+    title: str = Field(min_length=1)
+    url: str = Field(min_length=1)
+    published_date: str = Field(min_length=1)
+    topic: Topic
+    body: str = Field(default="")
+
+
+class CandidateWord(BaseModel):
+    """Extracted crossword candidate word prior to grid placement."""
+
+    answer: str = Field(
+        min_length=MIN_WORD_LENGTH,
+        max_length=MAX_WORD_LENGTH,
+        pattern=r"^[A-Z]+$",
+    )
+    topic: Topic
+    familiarity: float = Field(ge=0.0, le=1.0)
+    source_article: ArticleSource
+    context_snippet: str = Field(default="")
+
+
+class PublicWordClue(BaseModel):
+    """Player-visible clue entry. MUST NOT contain answer or source fields."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(min_length=1)
+    direction: Direction
+    row: int = Field(ge=1, le=GRID_SIZE)
+    col: int = Field(ge=1, le=GRID_SIZE)
+    length: int = Field(ge=MIN_WORD_LENGTH, le=MAX_WORD_LENGTH)
+    clue: str = Field(min_length=1)
+    topic: Topic
+
+
+class PersonaNewsItem(BaseModel):
+    """Persona-scoped news view; body is populated only for full-access topics."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1)
+    topic: Topic
+    body: Optional[str] = None
+
+
+class PublicPuzzle(BaseModel):
+    """The sole puzzle representation permitted to cross into the Player Agent."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    puzzle_id: str = Field(min_length=1)
+    news_date: str = Field(min_length=1)
+    blank_grid: List[str] = Field(min_length=GRID_SIZE, max_length=GRID_SIZE)
+    clues: List[PublicWordClue] = Field(min_length=WORD_COUNT, max_length=WORD_COUNT)
+
+    @field_validator("blank_grid")
+    @classmethod
+    def validate_blank_grid_dimensions(cls, rows: List[str]) -> List[str]:
+        for idx, row in enumerate(rows, start=1):
+            if len(row) != GRID_SIZE:
+                raise ValueError(
+                    f"Blank grid row {idx} must have length {GRID_SIZE}, got {len(row)}."
+                )
+        return rows
+
+
+class PersonaContext(BaseModel):
+    """Complete isolated input packet handed to a simulated player persona."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    persona: PersonaName
+    miss_limit: int = Field(ge=1)
+    puzzle: PublicPuzzle
+    accessible_news: List[PersonaNewsItem] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def enforce_news_isolation(self) -> "PersonaContext":
+        full_access = PERSONA_FULL_ACCESS_TOPICS[self.persona]
+        for item in self.accessible_news:
+            if item.topic not in full_access and item.body is not None:
+                raise ValueError(
+                    f"Persona '{self.persona}' cannot receive body text for "
+                    f"non-privileged topic '{item.topic}'."
+                )
+        return self
+
+
+class StrategyState(BaseModel):
+    """Persistent tuning parameters updated across self-improvement rounds."""
+
+    round_completed: int = Field(default=0, ge=0)
+    topic_weights: Dict[Topic, float] = Field(default_factory=_default_topic_weights)
+    clue_specificity: float = Field(default=0.5, ge=0.0, le=1.0)
+    headline_accessibility_weight: float = Field(default=0.5, ge=0.0, le=1.0)
+    body_info_weight: float = Field(default=0.5, ge=0.0, le=1.0)
+    preferred_min_length: int = Field(
+        default=4, ge=MIN_WORD_LENGTH, le=MAX_WORD_LENGTH
+    )
+    preferred_max_length: int = Field(
+        default=7, ge=MIN_WORD_LENGTH, le=MAX_WORD_LENGTH
+    )
+
+    @field_validator("topic_weights")
+    @classmethod
+    def validate_topic_weights(cls, weights: Dict[Topic, float]) -> Dict[Topic, float]:
+        if set(weights.keys()) != ALLOWED_TOPICS:
+            raise ValueError(
+                f"topic_weights must contain exactly {sorted(ALLOWED_TOPICS)}."
+            )
+        for topic, weight in weights.items():
+            if not (0.0 <= weight <= 1.0):
+                raise ValueError(
+                    f"Weight for topic '{topic}' must be in [0.0, 1.0], got {weight}."
+                )
+        return weights
+
+    @model_validator(mode="after")
+    def validate_length_bounds(self) -> "StrategyState":
+        if self.preferred_min_length > self.preferred_max_length:
+            raise ValueError(
+                "preferred_min_length cannot exceed preferred_max_length."
+            )
+        return self
+
+=== FILE: crossword/grid_generator.py ===
+"""Pure-Python CSP / backtracking 9x9 crossword grid generator."""
+
+import random
+import re
+from collections import Counter
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Set, Tuple
+
+from config import GRID_SIZE, MAX_WORD_LENGTH, MIN_WORD_LENGTH, WORD_COUNT
+from crossword.validator import extract_grid_runs, is_grid_connected
+from models.contracts import CandidateWord
+from models.schemas import Direction
+
+_ANSWER_RE = re.compile(rf"^[A-Z]{{{MIN_WORD_LENGTH},{MAX_WORD_LENGTH}}}$")
+
+
+@dataclass
+class PlacedWord:
+    """A single placed word in the generated grid with official 1-indexed coords."""
+
+    id: str
+    direction: Direction
+    row: int
+    col: int
+    answer: str
+    candidate: CandidateWord
+
+
+@dataclass
+class GeneratedGrid:
+    """Complete verified 9x9 crossword grid with numbered word placements."""
+
+    grid: List[str]
+    placed_words: List[PlacedWord]
+    score: float
+    across_count: int
+    down_count: int
+
+
+@dataclass
+class _DraftPlacement:
+    candidate: CandidateWord
+    answer: str
+    row: int  # 0-indexed internally
+    col: int  # 0-indexed internally
+    direction: Direction
+    intersections: int
+
+
+def _empty_board() -> List[List[str]]:
+    return [["#" for _ in range(GRID_SIZE)] for _ in range(GRID_SIZE)]
+
+
+def _board_to_lines(board: List[List[str]]) -> List[str]:
+    return ["".join(row) for row in board]
+
+
+def _step_vector(direction: Direction) -> Tuple[int, int]:
+    return (0, 1) if direction == "across" else (1, 0)
+
+
+def _in_bounds(r: int, c: int) -> bool:
+    return 0 <= r < GRID_SIZE and 0 <= c < GRID_SIZE
+
+
+def _can_place(
+    board: List[List[str]],
+    word: str,
+    r: int,
+    c: int,
+    direction: Direction,
+    require_intersection: bool = True,
+) -> Optional[int]:
+    """Check strict crossword invariants; return intersection count or None."""
+    length = len(word)
+    dr, dc = _step_vector(direction)
+    pr, pc = dc, dr  # perpendicular vector
+
+    end_r = r + dr * (length - 1)
+    end_c = c + dc * (length - 1)
+    if not (_in_bounds(r, c) and _in_bounds(end_r, end_c)):
+        return None
+
+    # End-caps immediately before start and after end must be '#' or out of bounds.
+    before_r, before_c = r - dr, c - dc
+    if _in_bounds(before_r, before_c) and board[before_r][before_c] != "#":
+        return None
+
+    after_r, after_c = end_r + dr, end_c + dc
+    if _in_bounds(after_r, after_c) and board[after_r][after_c] != "#":
+        return None
+
+    intersections = 0
+    prev_intersected = False
+
+    for idx, ch in enumerate(word):
+        cr = r + dr * idx
+        cc = c + dc * idx
+        existing = board[cr][cc]
+
+        if existing != "#":
+            if existing != ch:
+                return None
+            # Reject parallel overlaps / adjacent double-intersections.
+            if prev_intersected:
+                return None
+            intersections += 1
+            prev_intersected = True
+        else:
+            # Non-intersecting cells must have '#' or border on both perpendicular sides
+            # so no accidental 2-letter or extra perpendicular words are created.
+            for side in (-1, 1):
+                nr = cr + pr * side
+                nc = cc + pc * side
+                if _in_bounds(nr, nc) and board[nr][nc] != "#":
+                    return None
+            prev_intersected = False
+
+    if require_intersection and intersections == 0:
+        return None
+
+    return intersections
+
+
+def _apply_placement(
+    board: List[List[str]],
+    placement: _DraftPlacement,
+) -> List[Tuple[int, int]]:
+    """Write letters onto ``board`` and return list of newly filled cells."""
+    dr, dc = _step_vector(placement.direction)
+    changed: List[Tuple[int, int]] = []
+    for idx, ch in enumerate(placement.answer):
+        r = placement.row + dr * idx
+        c = placement.col + dc * idx
+        if board[r][c] == "#":
+            board[r][c] = ch
+            changed.append((r, c))
+    return changed
+
+
+def _undo_placement(board: List[List[str]], changed: List[Tuple[int, int]]) -> None:
+    for r, c in changed:
+        board[r][c] = "#"
+
+
+def _find_intersecting_placements(
+    board: List[List[str]],
+    placed: List[_DraftPlacement],
+    candidate: CandidateWord,
+) -> List[_DraftPlacement]:
+    """Find all legal placements crossing at least one already placed word."""
+    word = candidate.answer.upper()
+    seen: Set[Tuple[int, int, Direction]] = set()
+    options: List[_DraftPlacement] = []
+
+    for existing in placed:
+        new_dir: Direction = "down" if existing.direction == "across" else "across"
+        edr, edc = _step_vector(existing.direction)
+        ndr, ndc = _step_vector(new_dir)
+
+        for e_idx, e_ch in enumerate(existing.answer):
+            er = existing.row + edr * e_idx
+            ec = existing.col + edc * e_idx
+
+            for w_idx, w_ch in enumerate(word):
+                if w_ch != e_ch:
+                    continue
+                start_r = er - ndr * w_idx
+                start_c = ec - ndc * w_idx
+                key = (start_r, start_c, new_dir)
+                if key in seen:
+                    continue
+                seen.add(key)
+
+                hits = _can_place(
+                    board,
+                    word,
+                    start_r,
+                    start_c,
+                    new_dir,
+                    require_intersection=True,
+                )
+                if hits is not None:
+                    options.append(
+                        _DraftPlacement(
+                            candidate=candidate,
+                            answer=word,
+                            row=start_r,
+                            col=start_c,
+                            direction=new_dir,
+                            intersections=hits,
+                        )
+                    )
+
+    return options
+
+
+def _score_layout(placed: List[_DraftPlacement]) -> float:
+    """Favor balanced across/down counts, topic diversity, and intersections."""
+    across_count = sum(1 for p in placed if p.direction == "across")
+    down_count = WORD_COUNT - across_count
+    balance_score = 1.0 - (abs(across_count - down_count) / float(WORD_COUNT))
+
+    topic_counts = Counter(p.candidate.topic for p in placed)
+    distinct_topics = len(topic_counts)
+    core_covered = sum(
+        1 for t in ("sports", "entertainment", "current_affairs") if topic_counts[t] > 0
+    )
+    max_single_topic = max(topic_counts.values())
+    diversity_score = (
+        0.5 * (core_covered / 3.0)
+        + 0.3 * min(1.0, distinct_topics / 3.0)
+        + 0.2 * (1.0 - max(0, max_single_topic - 3) / float(WORD_COUNT))
+    )
+
+    total_intersections = sum(p.intersections for p in placed)
+    connectivity_bonus = min(1.0, total_intersections / float(WORD_COUNT + 2))
+    avg_familiarity = sum(p.candidate.familiarity for p in placed) / float(WORD_COUNT)
+
+    return (
+        0.35 * balance_score
+        + 0.35 * diversity_score
+        + 0.15 * connectivity_bonus
+        + 0.15 * avg_familiarity
+    )
+
+
+def _finalize_and_verify(
+    board: List[List[str]],
+    placed: List[_DraftPlacement],
+) -> Optional[GeneratedGrid]:
+    """Run BFS connectivity and exact run-extraction verification; number words."""
+    grid = _board_to_lines(board)
+    if not is_grid_connected(grid):
+        return None
+
+    runs = extract_grid_runs(grid)
+    if len(runs) != WORD_COUNT:
+        return None
+
+    by_key: Dict[Tuple[int, int, Direction, str], _DraftPlacement] = {
+        (p.row + 1, p.col + 1, p.direction, p.answer): p for p in placed
+    }
+    if len(by_key) != WORD_COUNT:
+        return None
+
+    numbered: List[PlacedWord] = []
+    for run in runs:
+        key = (
+            int(run["row"]),  # type: ignore[arg-type]
+            int(run["col"]),  # type: ignore[arg-type]
+            str(run["direction"]),  # type: ignore[arg-type]
+            str(run["answer"]),
+        )
+        draft = by_key.get(key)  # type: ignore[arg-type]
+        if draft is None:
+            return None
+        numbered.append(
+            PlacedWord(
+                id=str(run["id"]),
+                direction=draft.direction,
+                row=draft.row + 1,
+                col=draft.col + 1,
+                answer=draft.answer,
+                candidate=draft.candidate,
+            )
+        )
+
+    if len(numbered) != WORD_COUNT:
+        return None
+
+    across_count = sum(1 for w in numbered if w.direction == "across")
+    down_count = WORD_COUNT - across_count
+    return GeneratedGrid(
+        grid=grid,
+        placed_words=numbered,
+        score=_score_layout(placed),
+        across_count=across_count,
+        down_count=down_count,
+    )
+
+
+def _dedupe_candidates(candidates: List[CandidateWord]) -> List[CandidateWord]:
+    best: Dict[str, CandidateWord] = {}
+    for cand in candidates:
+        answer = cand.answer.strip().upper()
+        if not _ANSWER_RE.match(answer):
+            continue
+        existing = best.get(answer)
+        if existing is None or cand.familiarity > existing.familiarity:
+            best[answer] = cand.model_copy(update={"answer": answer})
+    return list(best.values())
+
+
+def generate_grid(
+    candidates: List[CandidateWord],
+    max_restarts: int = 80,
+    nodes_per_restart: int = 1200,
+    max_solutions: int = 8,
+    seed: Optional[int] = 42,
+) -> GeneratedGrid:
+    """Generate a verified 9x9 crossword grid with exactly 8 intersecting words."""
+    pool = _dedupe_candidates(candidates)
+    if len(pool) < WORD_COUNT:
+        raise RuntimeError(
+            f"Need at least {WORD_COUNT} unique valid candidates (3..9 A-Z letters) "
+            f"to build a grid, got {len(pool)}."
+        )
+
+    rng = random.Random(seed)
+    solutions: List[GeneratedGrid] = []
+    anchor_rows = (4, 3, 5, 2, 6)
+
+    for restart in range(max_restarts):
+        ordered = list(pool)
+        if restart == 0:
+            ordered.sort(key=lambda c: (-len(c.answer), -c.familiarity, c.answer))
+        else:
+            rng.shuffle(ordered)
+            # Bias slightly toward longer/more familiar anchors.
+            ordered.sort(
+                key=lambda c: -(
+                    0.35 * (len(c.answer) / float(MAX_WORD_LENGTH))
+                    + 0.35 * c.familiarity
+                    + 0.30 * rng.random()
+                )
+            )
+
+        anchor = ordered[restart % len(ordered)]
+        anchor_row = anchor_rows[restart % len(anchor_rows)]
+        base_col = (GRID_SIZE - len(anchor.answer)) // 2
+        anchor_col = max(0, min(GRID_SIZE - len(anchor.answer), base_col))
+
+        board = _empty_board()
+        if _can_place(board, anchor.answer, anchor_row, anchor_col, "across", False) is None:
+            continue
+
+        anchor_placement = _DraftPlacement(
+            candidate=anchor,
+            answer=anchor.answer,
+            row=anchor_row,
+            col=anchor_col,
+            direction="across",
+            intersections=0,
+        )
+        _apply_placement(board, anchor_placement)
+        placed: List[_DraftPlacement] = [anchor_placement]
+        used_answers: Set[str] = {anchor.answer}
+        nodes_visited = [0]
+        found_this_restart: List[GeneratedGrid] = []
+
+        def backtrack() -> None:
+            if found_this_restart or nodes_visited[0] >= nodes_per_restart:
+                return
+            nodes_visited[0] += 1
+
+            if len(placed) == WORD_COUNT:
+                verified = _finalize_and_verify(board, placed)
+                if verified is not None:
+                    found_this_restart.append(verified)
+                return
+
+            across_so_far = sum(1 for p in placed if p.direction == "across")
+            down_so_far = len(placed) - across_so_far
+            preferred_dir: Direction = "down" if across_so_far >= down_so_far else "across"
+            topic_counts = Counter(p.candidate.topic for p in placed)
+
+            options: List[Tuple[float, _DraftPlacement]] = []
+            for cand in ordered:
+                if cand.answer in used_answers:
+                    continue
+                for opt in _find_intersecting_placements(board, placed, cand):
+                    dir_bonus = 0.25 if opt.direction == preferred_dir else 0.0
+                    topic_bonus = 0.30 / (1 + topic_counts[cand.topic])
+                    intersect_bonus = 0.25 * opt.intersections
+                    fam_bonus = 0.15 * cand.familiarity
+                    noise = 0.05 * rng.random()
+                    options.append(
+                        (dir_bonus + topic_bonus + intersect_bonus + fam_bonus + noise, opt)
+                    )
+
+            if not options:
+                return
+
+            options.sort(key=lambda item: -item[0])
+            # Limit branching factor per node for fast exploration across restarts.
+            for _, opt in options[:20]:
+                changed = _apply_placement(board, opt)
+                placed.append(opt)
+                used_answers.add(opt.answer)
+
+                backtrack()
+
+                used_answers.remove(opt.answer)
+                placed.pop()
+                _undo_placement(board, changed)
+
+                if found_this_restart or nodes_visited[0] >= nodes_per_restart:
+                    return
+
+        backtrack()
+        if found_this_restart:
+            solutions.append(found_this_restart[0])
+            if len(solutions) >= max_solutions:
+                break
+
+    if not solutions:
+        raise RuntimeError(
+            f"Failed to generate a valid {WORD_COUNT}-word {GRID_SIZE}x{GRID_SIZE} "
+            f"crossword grid within {max_restarts} restarts using {len(pool)} candidates."
+        )
+
+    solutions.sort(key=lambda g: -g.score)
+    return solutions[0]
+
+=== FILE: agents/player_agent.py ===
+"""Isolated, stateless Player Agent simulating the three NEWSGRID AI personas."""
+
+import json
+import logging
+import random
+import re
+import time
+from typing import Dict, List, Optional, Protocol, Set
+
+import requests
+from google import genai
+from google.genai import types
+from pydantic import BaseModel, Field
+
+from config import (
+    GEMINI_API_KEY,
+    PERSONA_FULL_ACCESS_TOPICS,
+    PERSONA_MISS_LIMITS,
+    PRIMARY_MODEL,
+)
+from models.contracts import (
+    NewsArticle,
+    PersonaContext,
+    PersonaNewsItem,
+    PublicPuzzle,
+    PublicWordClue,
+)
+from models.schemas import Attempt, PersonaName
+
+logger = logging.getLogger(__name__)
+
+_UPPER_ALPHA_RE = re.compile(r"^[A-Z]+$")
+_RETRYABLE_TOKENS = (
+    "429",
+    "500",
+    "502",
+    "503",
+    "504",
+    "RESOURCE_EXHAUSTED",
+    "UNAVAILABLE",
+    "DEADLINE_EXCEEDED",
+    "RATE_LIMIT",
+)
+
+PERSONA_DESCRIPTIONS: Dict[PersonaName, str] = {
+    "sports_fan": (
+        "You are a passionate sports fan. You follow sports news closely and read full "
+        "sports articles, while only glancing at headlines for other topics. You are "
+        "impatient with puzzles and give up after 3 consecutive misses. Tackle sports "
+        "clues first when possible."
+    ),
+    "entertainment_fan": (
+        "You are an avid entertainment fan. You read full articles on movies, TV, music, "
+        "and pop culture, while only scanning headlines for other topics. You are "
+        "moderately patient and give up after 4 consecutive misses. Tackle entertainment "
+        "clues first when possible."
+    ),
+    "current_affairs_fan": (
+        "You are a dedicated current affairs reader. You read full articles on world "
+        "news, politics, business, and technology, while only scanning headlines for "
+        "other topics. You are patient and methodical, giving up only after 6 consecutive "
+        "misses. Tackle current affairs clues first when possible."
+    ),
+}
+
+
+class _RawAttempt(BaseModel):
+    word: str = Field(min_length=1)
+    guess: str = Field(default="")
+
+
+class _PlayerAttemptsResponse(BaseModel):
+    attempts: List[_RawAttempt] = Field(default_factory=list)
+
+
+class PlayerModelAdapter(Protocol):
+    """Minimal pluggable backend interface for the Player Agent."""
+
+    def solve_clues(self, prompt: str) -> str:
+        """Return a JSON string containing attempted guesses for the prompt."""
+        ...
+
+
+def _is_retryable_error(exc: Exception) -> bool:
+    code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    if code in (429, 500, 502, 503, 504):
+        return True
+    msg = str(exc).upper()
+    return any(token in msg for token in _RETRYABLE_TOKENS)
+
+
+class GeminiPlayerAdapter:
+    """Default stateless Gemini adapter using structured JSON output."""
+
+    def __init__(
+        self,
+        model: str = PRIMARY_MODEL,
+        api_key: Optional[str] = None,
+        max_retries: int = 4,
+        base_delay: float = 1.5,
+    ) -> None:
+        self.model = model
+        self.api_key = api_key
+        self.max_retries = max_retries
+        self.base_delay = base_delay
+
+    def solve_clues(self, prompt: str) -> str:
+        resolved_key = self.api_key if self.api_key is not None else GEMINI_API_KEY
+        if not resolved_key:
+            raise RuntimeError(
+                "GEMINI_API_KEY is not configured. Set GEMINI_API_KEY in .env or the "
+                "environment before running GeminiPlayerAdapter."
+            )
+
+        client = genai.Client(api_key=resolved_key)
+        last_exc: Optional[Exception] = None
+
+        for attempt in range(self.max_retries + 1):
+            try:
+                response = client.models.generate_content(
+                    model=self.model,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        temperature=0.3,
+                        response_mime_type="application/json",
+                        response_schema=_PlayerAttemptsResponse,
+                    ),
+                )
+                raw_text = (getattr(response, "text", None) or "").strip()
+                if raw_text:
+                    return raw_text
+                parsed = getattr(response, "parsed", None)
+                if isinstance(parsed, _PlayerAttemptsResponse):
+                    return parsed.model_dump_json()
+                return json.dumps({"attempts": []})
+            except Exception as exc:
+                last_exc = exc
+                if attempt >= self.max_retries or not _is_retryable_error(exc):
+                    raise
+                delay = self.base_delay * (2 ** attempt) + random.uniform(0.0, 0.75)
+                logger.warning(
+                    "Gemini player retryable error (attempt %d/%d): %s. Sleeping %.2fs.",
+                    attempt + 1,
+                    self.max_retries,
+                    exc,
+                    delay,
+                )
+                time.sleep(delay)
+
+        assert last_exc is not None
+        raise last_exc
+
+
+class OpenRouterPlayerAdapter:
+    """Placeholder hook for post-training OpenRouter model benchmarking."""
+
+    def __init__(self, model: str, api_key: Optional[str] = None) -> None:
+        self.model = model
+        self.api_key = api_key
+
+    def solve_clues(self, prompt: str) -> str:
+        raise NotImplementedError(
+            "OpenRouterPlayerAdapter is a post-training benchmark hook and is not "
+            "enabled yet. Pass GeminiPlayerAdapter or a custom PlayerModelAdapter."
+        )
+
+
+class OllamaPlayerAdapter:
+    """Optional local Ollama adapter for post-training cross-model benchmarking."""
+
+    def __init__(
+        self,
+        model: str,
+        base_url: str = "http://localhost:11434",
+        timeout: int = 60,
+    ) -> None:
+        self.model = model
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+
+    def solve_clues(self, prompt: str) -> str:
+        url = f"{self.base_url}/api/generate"
+        resp = requests.post(
+            url,
+            json={
+                "model": self.model,
+                "prompt": prompt,
+                "stream": False,
+                "format": "json",
+            },
+            timeout=self.timeout,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        return str(data.get("response", '{"attempts": []}'))
+
+
+def build_persona_context(
+    persona: PersonaName,
+    public_puzzle: PublicPuzzle,
+    articles: List[NewsArticle],
+) -> PersonaContext:
+    """Apply the persona news firewall, exposing article body only for owned topics."""
+    full_access_topics = PERSONA_FULL_ACCESS_TOPICS[persona]
+    accessible_news: List[PersonaNewsItem] = [
+        PersonaNewsItem(
+            title=article.title,
+            topic=article.topic,
+            body=article.body if article.topic in full_access_topics else None,
+        )
+        for article in articles
+    ]
+    return PersonaContext(
+        persona=persona,
+        miss_limit=PERSONA_MISS_LIMITS[persona],
+        puzzle=public_puzzle,
+        accessible_news=accessible_news,
+    )
+
+
+def _ordered_clues_for_persona(
+    persona: PersonaName,
+    clues: List[PublicWordClue],
+) -> List[PublicWordClue]:
+    preferred_topics = PERSONA_FULL_ACCESS_TOPICS[persona]
+    return sorted(
+        clues,
+        key=lambda c: (0 if c.topic in preferred_topics else 1, c.row, c.col, c.id),
+    )
+
+
+def _build_prompt(context: PersonaContext) -> str:
+    persona_desc = PERSONA_DESCRIPTIONS[context.persona]
+    ordered_clues = _ordered_clues_for_persona(context.persona, context.puzzle.clues)
+
+    grid_block = "\n".join(context.puzzle.blank_grid)
+    clue_lines = [
+        (
+            f"- {c.id} ({c.direction}, row {c.row}, col {c.col}, length {c.length}, "
+            f"topic={c.topic}): {c.clue}"
+        )
+        for c in ordered_clues
+    ]
+    clues_block = "\n".join(clue_lines)
+
+    news_lines: List[str] = []
+    for item in context.accessible_news:
+        if item.body is not None:
+            excerpt = item.body.strip()[:1200]
+            news_lines.append(f"- [{item.topic}] {item.title}\n  BODY: {excerpt}")
+        else:
+            news_lines.append(f"- [{item.topic}] {item.title}")
+    news_block = "\n".join(news_lines) if news_lines else "(No news articles provided.)"
+
+    return (
+        f"{persona_desc}\n\n"
+        f"PUZZLE DATE: {context.puzzle.news_date}\n"
+        f"MISS LIMIT: {context.miss_limit} consecutive misses ends your attempt.\n\n"
+        "BLANK GRID ('_' = letter, '#' = blocked cell):\n"
+        f"{grid_block}\n\n"
+        "CLUES (ordered with your preferred topic first):\n"
+        f"{clues_block}\n\n"
+        "NEWS YOU HAVE READ:\n"
+        f"{news_block}\n\n"
+        "INSTRUCTIONS:\n"
+        "- Respond ONLY with JSON matching {\"attempts\": [{\"word\": \"<ID>\", \"guess\": \"<UPPERCASE_WORD_OR_EMPTY>\"}, ...]}.\n"
+        "- Include every clue ID exactly once, ordered in the sequence you choose to attempt them (prefer your interest topic first).\n"
+        "- Each non-empty guess MUST be uppercase ASCII letters A-Z matching the clue's exact length.\n"
+        "- Use \"\" if you are genuinely unsure.\n"
+        "- Base your knowledge strictly on the news provided above and general knowledge consistent with your persona."
+    )
+
+
+def _normalize_guess(raw_guess: str, expected_length: int) -> str:
+    cleaned = (raw_guess or "").strip().upper()
+    if not cleaned:
+        return ""
+    if not _UPPER_ALPHA_RE.match(cleaned) or len(cleaned) != expected_length:
+        return ""
+    return cleaned
+
+
+def _parse_attempts(raw_json: str, context: PersonaContext) -> List[Attempt]:
+    clue_lengths: Dict[str, int] = {c.id: c.length for c in context.puzzle.clues}
+    ordered_clues = _ordered_clues_for_persona(context.persona, context.puzzle.clues)
+
+    raw_items: List[dict] = []
+    try:
+        parsed = json.loads(raw_json)
+        if isinstance(parsed, dict) and isinstance(parsed.get("attempts"), list):
+            raw_items = [x for x in parsed["attempts"] if isinstance(x, dict)]
+        elif isinstance(parsed, list):
+            raw_items = [x for x in parsed if isinstance(x, dict)]
+    except (TypeError, ValueError):
+        logger.warning(
+            "Player model returned invalid JSON for persona '%s'; defaulting to empty guesses.",
+            context.persona,
+        )
+
+    attempts: List[Attempt] = []
+    seen_ids: Set[str] = set()
+
+    for item in raw_items:
+        word_id = str(item.get("word", "")).strip()
+        if word_id not in clue_lengths or word_id in seen_ids:
+            continue
+        seen_ids.add(word_id)
+        guess = _normalize_guess(str(item.get("guess", "")), clue_lengths[word_id])
+        attempts.append(Attempt(word=word_id, guess=guess))
+
+    for clue in ordered_clues:
+        if clue.id not in seen_ids:
+            seen_ids.add(clue.id)
+            attempts.append(Attempt(word=clue.id, guess=""))
+
+    return attempts
+
+
+class PlayerAgent:
+    """Stateless simulated player that only ever receives a PersonaContext."""
+
+    def __init__(self, model_adapter: Optional[PlayerModelAdapter] = None) -> None:
+        self._model_adapter = model_adapter
+
+    def _get_adapter(self) -> PlayerModelAdapter:
+        if self._model_adapter is None:
+            return GeminiPlayerAdapter()
+        return self._model_adapter
+
+    def play_persona(self, context: PersonaContext) -> List[Attempt]:
+        """Solve a puzzle strictly from ``context`` with zero cross-call memory."""
+        prompt = _build_prompt(context)
+        raw_response = self._get_adapter().solve_clues(prompt)
+        return _parse_attempts(raw_response, context)
+
+=== FILE: agents/judge.py ===
+"""Pure-Python deterministic Judge and public-puzzle projection firewall."""
+
+from typing import Dict, List, Set
+
+from config import PERSONA_MISS_LIMITS
+from models.contracts import PublicPuzzle, PublicWordClue
+from models.schemas import Attempt, PersonaName, PersonaPlay, PuzzleWord
+
+
+def to_public_puzzle(
+    puzzle_id: str,
+    news_date: str,
+    grid: List[str],
+    words: List[PuzzleWord],
+) -> PublicPuzzle:
+    """Mask solution letters to '_' and strip answer/source fields for the Player."""
+    blank_grid: List[str] = [
+        "".join("#" if ch == "#" else "_" for ch in row) for row in grid
+    ]
+    clues: List[PublicWordClue] = [
+        PublicWordClue(
+            id=word.id,
+            direction=word.direction,
+            row=word.row,
+            col=word.col,
+            length=len(word.answer),
+            clue=word.clue,
+            topic=word.topic,
+        )
+        for word in words
+    ]
+    return PublicPuzzle(
+        puzzle_id=puzzle_id,
+        news_date=news_date,
+        blank_grid=blank_grid,
+        clues=clues,
+    )
+
+
+def evaluate_persona_play(
+    persona: PersonaName,
+    proposed_attempts: List[Attempt],
+    words: List[PuzzleWord],
+) -> PersonaPlay:
+    """Deterministically score a persona's ordered attempts with miss-streak cutoff."""
+    answers: Dict[str, str] = {
+        word.id: word.answer.strip().upper() for word in words
+    }
+    miss_limit = PERSONA_MISS_LIMITS[persona]
+
+    recorded_attempts: List[Attempt] = []
+    seen_ids: Set[str] = set()
+    solved: Set[str] = set()
+    streak = 0
+
+    for attempt in proposed_attempts:
+        word_id = attempt.word.strip()
+        if word_id not in answers or word_id in seen_ids:
+            continue
+
+        seen_ids.add(word_id)
+        guess = attempt.guess.strip().upper()
+        recorded_attempts.append(Attempt(word=word_id, guess=guess))
+
+        if guess == answers[word_id]:
+            solved.add(word_id)
+            streak = 0
+        else:
+            streak += 1
+
+        if streak >= miss_limit:
+            break
+
+    return PersonaPlay(
+        persona=persona,
+        attempts=recorded_attempts,
+        gave_up=(streak >= miss_limit),
+        words_solved=len(solved),
+    )
+
+=== FILE: agents/learning_agent.py ===
+"""Deterministic Bayesian-smoothed self-learning engine for NEWSGRID AI."""
+
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from config import (
+    IMPROVEMENT_LOG_FILE,
+    MAX_WORD_LENGTH,
+    MIN_WORD_LENGTH,
+    PERSONA_FULL_ACCESS_TOPICS,
+    STRATEGY_FILE,
+    TARGET_SOLVED_MAX,
+    TARGET_SOLVED_MIN,
+)
+from models.contracts import StrategyState
+from models.schemas import OfficialPuzzle, PuzzleWord, Topic
+
+CORE_TOPICS: Tuple[Topic, ...] = ("sports", "entertainment", "current_affairs")
+LEARNING_RATE = 0.15
+MIN_CORE_TOPIC_WEIGHT = 0.15
+PRIOR_ALPHA = 2.0
+PRIOR_BETA = 2.0
+
+
+def _clamp(value: float, low: float, high: float) -> float:
+    return max(low, min(high, value))
+
+
+def _beta_binomial_rate(solved: int, misses: int) -> float:
+    alpha = solved + PRIOR_ALPHA
+    beta = misses + PRIOR_BETA
+    return alpha / (alpha + beta)
+
+
+def _normalize_core_weights(raw_weights: Dict[Topic, float]) -> Dict[Topic, float]:
+    """Normalize core topic weights to sum to 1.0 with each >= MIN_CORE_TOPIC_WEIGHT."""
+    min_w = MIN_CORE_TOPIC_WEIGHT
+    free_budget = 1.0 - (min_w * len(CORE_TOPICS))
+    positives = {t: max(0.0, float(raw_weights.get(t, 0.0))) for t in CORE_TOPICS}
+    total_pos = sum(positives.values())
+
+    normalized: Dict[Topic, float] = {}
+    if total_pos <= 0.0:
+        equal = round(1.0 / len(CORE_TOPICS), 4)
+        for t in CORE_TOPICS:
+            normalized[t] = equal
+    else:
+        for t in CORE_TOPICS:
+            normalized[t] = round(min_w + free_budget * (positives[t] / total_pos), 4)
+
+    # Absorb any rounding residue into the largest core topic weight.
+    diff = round(1.0 - sum(normalized.values()), 4)
+    if diff != 0.0:
+        largest = max(CORE_TOPICS, key=lambda t: normalized[t])
+        normalized[largest] = round(normalized[largest] + diff, 4)
+
+    normalized["other"] = 0.0
+    return normalized
+
+
+def load_strategy(path: Optional[Path] = None) -> StrategyState:
+    """Load persisted StrategyState from disk or return round-0 defaults."""
+    target = Path(path) if path is not None else STRATEGY_FILE
+    if not target.exists():
+        return StrategyState()
+    raw = json.loads(target.read_text(encoding="utf-8"))
+    return StrategyState.model_validate(raw)
+
+
+def save_strategy(strategy: StrategyState, path: Optional[Path] = None) -> None:
+    """Persist StrategyState JSON to disk."""
+    target = Path(path) if path is not None else STRATEGY_FILE
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        json.dumps(strategy.model_dump(), indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+
+def _append_improvement_log(
+    entry: Dict[str, Any],
+    log_path: Optional[Path] = None,
+) -> None:
+    target = Path(log_path) if log_path is not None else IMPROVEMENT_LOG_FILE
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    history: List[Dict[str, Any]] = []
+    if target.exists():
+        try:
+            loaded = json.loads(target.read_text(encoding="utf-8"))
+            if isinstance(loaded, list):
+                history = loaded
+        except (ValueError, OSError):
+            history = []
+
+    history.append(entry)
+    target.write_text(
+        json.dumps(history, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+
+def update_strategy(
+    round_num: int,
+    puzzle: OfficialPuzzle,
+    strategy: StrategyState,
+    log_path: Optional[Path] = None,
+) -> Tuple[StrategyState, Dict[str, Any]]:
+    """Analyze a played OfficialPuzzle and apply damped, smoothed strategy updates."""
+    words_by_id: Dict[str, PuzzleWord] = {w.id: w for w in puzzle.words}
+    before_dump = strategy.model_dump()
+
+    persona_results: List[Dict[str, Any]] = []
+    topic_counts: Dict[str, Dict[str, int]] = {
+        t: {"solved": 0, "misses": 0}
+        for t in ("sports", "entertainment", "current_affairs", "other")
+    }
+    access_counts: Dict[str, Dict[str, int]] = {
+        "full_body": {"solved": 0, "misses": 0},
+        "headline_only": {"solved": 0, "misses": 0},
+    }
+    long_counts = {"solved": 0, "misses": 0}
+    short_counts = {"solved": 0, "misses": 0}
+
+    underperforming: List[str] = []
+    overperforming: List[str] = []
+
+    for play in puzzle.plays:
+        full_access = PERSONA_FULL_ACCESS_TOPICS[play.persona]
+        empty_guesses = 0
+        incorrect_guesses = 0
+        streak = 0
+        max_streak = 0
+
+        for attempt in play.attempts:
+            word = words_by_id.get(attempt.word)
+            if word is None:
+                continue
+            guess = attempt.guess.strip().upper()
+            is_correct = guess == word.answer.strip().upper()
+
+            access_key = "full_body" if word.topic in full_access else "headline_only"
+            length_bucket = long_counts if len(word.answer) >= 7 else short_counts
+
+            if is_correct:
+                topic_counts[word.topic]["solved"] += 1
+                access_counts[access_key]["solved"] += 1
+                length_bucket["solved"] += 1
+                streak = 0
+            else:
+                topic_counts[word.topic]["misses"] += 1
+                access_counts[access_key]["misses"] += 1
+                length_bucket["misses"] += 1
+                streak += 1
+                max_streak = max(max_streak, streak)
+                if guess == "":
+                    empty_guesses += 1
+                else:
+                    incorrect_guesses += 1
+
+        persona_results.append(
+            {
+                "persona": play.persona,
+                "words_solved": play.words_solved,
+                "gave_up": play.gave_up,
+                "attempts": len(play.attempts),
+                "empty_guesses": empty_guesses,
+                "incorrect_guesses": incorrect_guesses,
+                "max_consecutive_misses": max_streak,
+                "in_target_band": TARGET_SOLVED_MIN <= play.words_solved <= TARGET_SOLVED_MAX,
+            }
+        )
+
+        if play.words_solved < TARGET_SOLVED_MIN:
+            underperforming.append(play.persona)
+        elif play.words_solved > TARGET_SOLVED_MAX:
+            overperforming.append(play.persona)
+
+    topic_solve_rates: Dict[str, Dict[str, float]] = {}
+    for topic, counts in topic_counts.items():
+        total = counts["solved"] + counts["misses"]
+        topic_solve_rates[topic] = {
+            "solved": float(counts["solved"]),
+            "misses": float(counts["misses"]),
+            "raw_rate": round(counts["solved"] / total, 4) if total > 0 else 0.0,
+            "smoothed_rate": round(
+                _beta_binomial_rate(counts["solved"], counts["misses"]), 4
+            ),
+        }
+
+    access_solve_rates: Dict[str, Dict[str, float]] = {}
+    for access_key, counts in access_counts.items():
+        total = counts["solved"] + counts["misses"]
+        access_solve_rates[access_key] = {
+            "solved": float(counts["solved"]),
+            "misses": float(counts["misses"]),
+            "raw_rate": round(counts["solved"] / total, 4) if total > 0 else 0.0,
+            "smoothed_rate": round(
+                _beta_binomial_rate(counts["solved"], counts["misses"]), 4
+            ),
+        }
+
+    headline_rate = access_solve_rates["headline_only"]["smoothed_rate"]
+    body_rate = access_solve_rates["full_body"]["smoothed_rate"]
+    long_rate = _beta_binomial_rate(long_counts["solved"], long_counts["misses"])
+    short_rate = _beta_binomial_rate(short_counts["solved"], short_counts["misses"])
+
+    observations: List[str] = []
+    identified_problems: List[str] = []
+    actual_changes: List[str] = []
+
+    avg_solved = (
+        sum(p.words_solved for p in puzzle.plays) / float(len(puzzle.plays))
+        if puzzle.plays
+        else 0.0
+    )
+    observations.append(
+        f"Average solved={avg_solved:.2f}, headline_smoothed={headline_rate:.3f}, "
+        f"full_body_smoothed={body_rate:.3f}, long_smoothed={long_rate:.3f}, "
+        f"short_smoothed={short_rate:.3f}."
+    )
+
+    new_specificity = float(strategy.clue_specificity)
+    new_headline_w = float(strategy.headline_accessibility_weight)
+    new_body_w = float(strategy.body_info_weight)
+    new_min_len = int(strategy.preferred_min_length)
+    new_max_len = int(strategy.preferred_max_length)
+    new_topic_weights: Dict[Topic, float] = dict(strategy.topic_weights)
+
+    if not underperforming and not overperforming and puzzle.plays:
+        observations.append(
+            f"All personas hit target band [{TARGET_SOLVED_MIN}-{TARGET_SOLVED_MAX}]; holding strategy steady."
+        )
+        actual_changes.append("No parameter changes (all personas in target band).")
+    elif puzzle.plays:
+        if underperforming:
+            identified_problems.append(
+                f"Underperforming (<{TARGET_SOLVED_MIN} solved): {', '.join(underperforming)}."
+            )
+        if overperforming:
+            identified_problems.append(
+                f"Overperforming (>{TARGET_SOLVED_MAX} solved): {', '.join(overperforming)}."
+            )
+
+        if len(underperforming) >= len(overperforming) and underperforming:
+            deficit_mag = sum(
+                max(0, TARGET_SOLVED_MIN - p.words_solved) for p in puzzle.plays
+            ) / float(len(puzzle.plays) * TARGET_SOLVED_MIN)
+            delta = LEARNING_RATE * max(0.5, min(1.5, deficit_mag * 2.5))
+            new_specificity = round(_clamp(new_specificity + delta, 0.1, 1.0), 4)
+            actual_changes.append(
+                f"Increased clue_specificity {strategy.clue_specificity:.4f} -> {new_specificity:.4f}."
+            )
+
+            if headline_rate < body_rate:
+                identified_problems.append(
+                    "Misses concentrated on out-of-domain (headline-only) words."
+                )
+                new_headline_w = round(
+                    _clamp(new_headline_w + LEARNING_RATE * 0.5, 0.1, 1.0), 4
+                )
+                new_body_w = round(
+                    _clamp(new_body_w - LEARNING_RATE * 0.25, 0.1, 1.0), 4
+                )
+                actual_changes.append(
+                    f"Adjusted accessibility weights headline {strategy.headline_accessibility_weight:.4f} -> "
+                    f"{new_headline_w:.4f}, body {strategy.body_info_weight:.4f} -> {new_body_w:.4f}."
+                )
+            else:
+                identified_problems.append(
+                    "Misses also occurred on in-domain (full-body) words."
+                )
+                new_body_w = round(
+                    _clamp(new_body_w + LEARNING_RATE * 0.5, 0.1, 1.0), 4
+                )
+                actual_changes.append(
+                    f"Increased body_info_weight {strategy.body_info_weight:.4f} -> {new_body_w:.4f}."
+                )
+
+            if (long_counts["misses"] > 0) and (long_rate < short_rate):
+                candidate_max = max(new_min_len, 5, new_max_len - 1)
+                if candidate_max < new_max_len:
+                    actual_changes.append(
+                        f"Reduced preferred_max_length {new_max_len} -> {candidate_max} (long words missed more often)."
+                    )
+                    new_max_len = candidate_max
+
+            # Gently nudge topic weights toward topics with stronger smoothed solve rates
+            # when trying to lift underperforming personas into 5-6 solved.
+            raw_tw: Dict[Topic, float] = {}
+            for topic in CORE_TOPICS:
+                rate = topic_solve_rates[topic]["smoothed_rate"]
+                raw_tw[topic] = new_topic_weights.get(topic, 1.0 / 3.0) * (
+                    1.0 + LEARNING_RATE * (rate - 0.5)
+                )
+            new_topic_weights = _normalize_core_weights(raw_tw)
+            actual_changes.append(
+                f"Normalized core topic_weights -> {new_topic_weights}."
+            )
+
+        else:
+            surplus_mag = sum(
+                max(0, p.words_solved - TARGET_SOLVED_MAX) for p in puzzle.plays
+            ) / float(len(puzzle.plays) * 2.0)
+            delta = LEARNING_RATE * max(0.5, min(1.5, surplus_mag * 2.0))
+            new_specificity = round(_clamp(new_specificity - delta, 0.1, 1.0), 4)
+            actual_changes.append(
+                f"Decreased clue_specificity {strategy.clue_specificity:.4f} -> {new_specificity:.4f}."
+            )
+
+            if long_rate >= 0.6 and new_max_len < MAX_WORD_LENGTH:
+                new_max_len = min(MAX_WORD_LENGTH, new_max_len + 1)
+                actual_changes.append(
+                    f"Increased preferred_max_length {strategy.preferred_max_length} -> {new_max_len}."
+                )
+
+            # Gently nudge topic weights toward more challenging core topics (lower smoothed rate).
+            raw_tw = {}
+            for topic in CORE_TOPICS:
+                rate = topic_solve_rates[topic]["smoothed_rate"]
+                raw_tw[topic] = new_topic_weights.get(topic, 1.0 / 3.0) * (
+                    1.0 + LEARNING_RATE * (0.5 - rate)
+                )
+            new_topic_weights = _normalize_core_weights(raw_tw)
+            actual_changes.append(
+                f"Normalized core topic_weights -> {new_topic_weights}."
+            )
+
+    new_min_len = max(MIN_WORD_LENGTH, min(new_min_len, new_max_len))
+
+    updated_strategy = StrategyState(
+        round_completed=round_num,
+        topic_weights=new_topic_weights,
+        clue_specificity=new_specificity,
+        headline_accessibility_weight=new_headline_w,
+        body_info_weight=new_body_w,
+        preferred_min_length=new_min_len,
+        preferred_max_length=new_max_len,
+    )
+
+    log_entry: Dict[str, Any] = {
+        "round": round_num,
+        "puzzle_id": puzzle.puzzle_id,
+        "news_date": puzzle.news_date,
+        "persona_results": persona_results,
+        "topic_solve_rates": topic_solve_rates,
+        "access_solve_rates": access_solve_rates,
+        "observations": observations,
+        "identified_problems": identified_problems,
+        "actual_changes": actual_changes,
+        "strategy_before": before_dump,
+        "strategy_after": updated_strategy.model_dump(),
+    }
+
+    _append_improvement_log(log_entry, log_path=log_path)
+    return updated_strategy, log_entry
+

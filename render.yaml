@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: newsgrid-ai
+    env: static
+    buildCommand: ""
+    staticPublishPath: site

@@ -1,0 +1,248 @@
+{
+  "puzzle_id": "round-4",
+  "news_date": "2026-12-27",
+  "grid": [
+    "FOREST###",
+    "####I#F##",
+    "EISENKOT#",
+    "####A#O##",
+    "#D##T#T#D",
+    "#U##R#F#U",
+    "#RABADA#N",
+    "#G####L#N",
+    "#A##KYLIE"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 1,
+      "col": 1,
+      "answer": "FOREST",
+      "clue": "Nottingham side visiting Manchester United after starting bottom of the Premier League",
+      "topic": "sports",
+      "source": {
+        "title": "Freedom and desire: Pochettino instils new belief in Manchester United attack | Will Unwin",
+        "url": "https://www.theguardian.com/football/2026/dec/27/freedom-and-desire-pochettino-instills-new-belief-in-manchester-united-attack",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 1,
+      "col": 5,
+      "answer": "SINATRA",
+      "clue": "Singer whose Swingin Lovers set topped the very first official UK album chart",
+      "topic": "entertainment",
+      "source": {
+        "title": "Vinyl revival: UK record sales on track to have risen by up to 10% this year",
+        "url": "https://www.theguardian.com/music/2026/dec/27/vinyl-revival-uk-record-sales-cds-music-format",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "3D",
+      "direction": "down",
+      "row": 2,
+      "col": 7,
+      "answer": "FOOTFALL",
+      "clue": "Retail metric tracked by MRI Software that dropped nearly ten percent on Boxing Day",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Boxing Day shopper numbers down almost 10% in UK compared with 2025",
+        "url": "https://www.theguardian.com/business/2026/dec/27/fewer-shoppers-uk-high-streets-boxing-day-budgets-weather",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "4A",
+      "direction": "across",
+      "row": 3,
+      "col": 1,
+      "answer": "EISENKOT",
+      "clue": "Israeli figure pledging firm action following violent demonstrations staged by Netanyahu supporters",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Eisenkot promises ‘firm action’ after more violent protests by Netanyahu supporters",
+        "url": "https://www.theguardian.com/world/2026/dec/27/protest-eisenkot-government-israel-violent",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "5D",
+      "direction": "down",
+      "row": 5,
+      "col": 2,
+      "answer": "DURGA",
+      "clue": "Hindu goddess whose costumed depiction in the action movie King sparked protests",
+      "topic": "entertainment",
+      "source": {
+        "title": "Scene cut from Bollywood blockbuster after protests from Hindu nationalists",
+        "url": "https://www.theguardian.com/film/2026/dec/27/scene-cut-bollywood-shah-rukh-khan-king-protests-hindu-nationalists",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "6D",
+      "direction": "down",
+      "row": 5,
+      "col": 9,
+      "answer": "DUNNE",
+      "clue": "Former LSU gymnast who announced her engagement to MLB pitcher Paul Skenes",
+      "topic": "sports",
+      "source": {
+        "title": "LSU to ‘I do’: Livvy Dunne and MLB star Paul Skenes announce engagement",
+        "url": "https://www.theguardian.com/sport/2026/dec/27/livvy-dunne-paul-skenes-engagement",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 7,
+      "col": 2,
+      "answer": "RABADA",
+      "clue": "South African cricketer who witnessed dressing room commotion after Markram struck a fan",
+      "topic": "sports",
+      "source": {
+        "title": "South Africa apologise after Aiden Markram’s bat hits fan in ‘freakish accident’",
+        "url": "https://www.theguardian.com/sport/2026/dec/27/south-africa-apologise-aiden-markram-bat-hits-england-fan-second-test-day-two-cricket",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "8A",
+      "direction": "across",
+      "row": 9,
+      "col": 5,
+      "answer": "KYLIE",
+      "clue": "Pop singer whose hit I Should Be So Lucky was Jodie Whittaker first single",
+      "topic": "entertainment",
+      "source": {
+        "title": "‘There’s nothing wrong with jazz – I’m just not clever enough to understand it’: Jodie Whittaker’s honest playlist",
+        "url": "https://www.theguardian.com/music/2026/dec/27/jodie-whittaker-honest-playlist-kylie-minogue-alanis-morissette-rihanna",
+        "published_date": "2026-12-27"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "FOREST"
+        },
+        {
+          "word": "6D",
+          "guess": "DUNNE"
+        },
+        {
+          "word": "7A",
+          "guess": "RABADA"
+        },
+        {
+          "word": "2D",
+          "guess": ""
+        },
+        {
+          "word": "3D",
+          "guess": "FOOTFALL"
+        },
+        {
+          "word": "4A",
+          "guess": "EISENKOT"
+        },
+        {
+          "word": "5D",
+          "guess": ""
+        },
+        {
+          "word": "8A",
+          "guess": "KYLIE"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 6
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "2D",
+          "guess": "SINATRA"
+        },
+        {
+          "word": "5D",
+          "guess": "DURGA"
+        },
+        {
+          "word": "8A",
+          "guess": "KYLIE"
+        },
+        {
+          "word": "1A",
+          "guess": "FOREST"
+        },
+        {
+          "word": "3D",
+          "guess": "FOOTFALL"
+        },
+        {
+          "word": "4A",
+          "guess": "EISENKOT"
+        },
+        {
+          "word": "6D",
+          "guess": "DUNNE"
+        },
+        {
+          "word": "7A",
+          "guess": "MARKAM"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 7
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "4A",
+          "guess": "EISENKOT"
+        },
+        {
+          "word": "3D",
+          "guess": "FOOTFALL"
+        },
+        {
+          "word": "1A",
+          "guess": "FOREST"
+        },
+        {
+          "word": "2D",
+          "guess": "PERRINE"
+        },
+        {
+          "word": "5D",
+          "guess": ""
+        },
+        {
+          "word": "6D",
+          "guess": "DUNNE"
+        },
+        {
+          "word": "7A",
+          "guess": ""
+        },
+        {
+          "word": "8A",
+          "guess": "KYLIE"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    }
+  ]
+}

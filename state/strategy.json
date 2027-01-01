@@ -1,0 +1,27 @@
+{
+  "round_completed": 5,
+  "topic_weights": {
+    "sports": 0.3416,
+    "entertainment": 0.3367,
+    "current_affairs": 0.3217,
+    "other": 0.0
+  },
+  "clue_specificity": 0.525,
+  "headline_accessibility_weight": 0.425,
+  "body_info_weight": 0.5375,
+  "preferred_min_length": 4,
+  "preferred_max_length": 8,
+  "target_familiarity": 0.6,
+  "topic_solved_counts": {
+    "sports": 30,
+    "entertainment": 17,
+    "current_affairs": 29,
+    "other": 0
+  },
+  "topic_miss_counts": {
+    "sports": 20,
+    "entertainment": 13,
+    "current_affairs": 8,
+    "other": 0
+  }
+}

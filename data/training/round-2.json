@@ -1,0 +1,248 @@
+{
+  "puzzle_id": "round-2",
+  "news_date": "2026-12-25",
+  "grid": [
+    "#########",
+    "#######W#",
+    "#IPSWICH#",
+    "D##T###A#",
+    "A#FULHAM#",
+    "L##B##B##",
+    "TRIBE#A##",
+    "O#####Z##",
+    "N#MICHAEL"
+  ],
+  "words": [
+    {
+      "id": "1D",
+      "direction": "down",
+      "row": 2,
+      "col": 8,
+      "answer": "WHAM",
+      "clue": "Pop duo topping the UK festive chart for a third time",
+      "topic": "entertainment",
+      "source": {
+        "title": "Wham!’s Last Christmas becomes UK Christmas No 1 for third time",
+        "url": "https://www.theguardian.com/music/2026/dec/25/wham-last-christmas-uk-christmas-no-1",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "2A",
+      "direction": "across",
+      "row": 3,
+      "col": 2,
+      "answer": "IPSWICH",
+      "clue": "Club sitting on twelve points alongside Crystal Palace in the drop zone",
+      "topic": "sports",
+      "source": {
+        "title": "Manchester United are in a tough spot in battle against drop – but history shows it is not over yet",
+        "url": "https://www.theguardian.com/football/2026/dec/25/manchester-united-bottom-at-christmas-relegation-data-statistics",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "3D",
+      "direction": "down",
+      "row": 3,
+      "col": 4,
+      "answer": "STUBB",
+      "clue": "Finnish president who confirmed a downed missile was armed with explosives",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Nato to bolster defences after suspected Russian missile shot down over Finland",
+        "url": "https://www.theguardian.com/world/2026/dec/25/nato-bolster-defences-suspected-russian-missile-shot-down-over-finland",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "4D",
+      "direction": "down",
+      "row": 4,
+      "col": 1,
+      "answer": "DALTON",
+      "clue": "Former 007 actor whose forgotten cinematic era was humorously recalled on Boxing Day",
+      "topic": "sports",
+      "source": {
+        "title": "The real vs the phoney: in a frightening year, sport mattered more than ever | Barney Ronay",
+        "url": "https://www.theguardian.com/sport/2026/dec/25/frightening-year-sport-mattered-more-than-ever",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "5A",
+      "direction": "across",
+      "row": 5,
+      "col": 3,
+      "answer": "FULHAM",
+      "clue": "Side perched on thirteen points, hovering just above the Premier League drop zone",
+      "topic": "sports",
+      "source": {
+        "title": "Manchester United are in a tough spot in battle against drop – but history shows it is not over yet",
+        "url": "https://www.theguardian.com/football/2026/dec/25/manchester-united-bottom-at-christmas-relegation-data-statistics",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "6D",
+      "direction": "down",
+      "row": 5,
+      "col": 7,
+      "answer": "ABAZA",
+      "clue": "Russian town defended nightly by local residents against invading brown bears",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Increase in brown bear attacks as many Russian hunters fight in Ukraine",
+        "url": "https://www.theguardian.com/world/2026/dec/25/russia-brown-bear-attacks-rise",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 7,
+      "col": 1,
+      "answer": "TRIBE",
+      "clue": "England cricketer Asa, ruled out of the South Africa series following eye surgery",
+      "topic": "sports",
+      "source": {
+        "title": "Asa Tribe to miss rest of England’s Test series in South Africa after eye surgery",
+        "url": "https://www.theguardian.com/sport/2026/dec/25/asa-tribe-out-england-test-series-in-south-africa-eye-surgery",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "8A",
+      "direction": "across",
+      "row": 9,
+      "col": 3,
+      "answer": "MICHAEL",
+      "clue": "Late singer whose duo secured a festive top spot on his death's tenth anniversary",
+      "topic": "entertainment",
+      "source": {
+        "title": "Wham!’s Last Christmas becomes UK Christmas No 1 for third time",
+        "url": "https://www.theguardian.com/music/2026/dec/25/wham-last-christmas-uk-christmas-no-1",
+        "published_date": "2026-12-25"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "2A",
+          "guess": "BURNLEY"
+        },
+        {
+          "word": "4D",
+          "guess": "DALTON"
+        },
+        {
+          "word": "5A",
+          "guess": "WOLVES"
+        },
+        {
+          "word": "7A",
+          "guess": "TRIBE"
+        },
+        {
+          "word": "1D",
+          "guess": "WHAM"
+        },
+        {
+          "word": "3D",
+          "guess": "STUBB"
+        },
+        {
+          "word": "6D",
+          "guess": "BEARS"
+        },
+        {
+          "word": "8A",
+          "guess": ""
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 4
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "1D",
+          "guess": "WHAM"
+        },
+        {
+          "word": "8A",
+          "guess": "MICHAEL"
+        },
+        {
+          "word": "2A",
+          "guess": "IPSWICH"
+        },
+        {
+          "word": "5A",
+          "guess": "WOLVES"
+        },
+        {
+          "word": "7A",
+          "guess": "TRIBE"
+        },
+        {
+          "word": "4D",
+          "guess": ""
+        },
+        {
+          "word": "3D",
+          "guess": "STUBB"
+        },
+        {
+          "word": "6D",
+          "guess": "UCHTA"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "3D",
+          "guess": "STUBB"
+        },
+        {
+          "word": "6D",
+          "guess": "ABAZA"
+        },
+        {
+          "word": "1D",
+          "guess": "WHAM"
+        },
+        {
+          "word": "2A",
+          "guess": "IPSWICH"
+        },
+        {
+          "word": "4D",
+          "guess": ""
+        },
+        {
+          "word": "5A",
+          "guess": "WOLVES"
+        },
+        {
+          "word": "7A",
+          "guess": "TRIBE"
+        },
+        {
+          "word": "8A",
+          "guess": ""
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    }
+  ]
+}

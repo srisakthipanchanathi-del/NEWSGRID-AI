@@ -1,0 +1,248 @@
+{
+  "puzzle_id": "final-3",
+  "news_date": "2026-12-31",
+  "grid": [
+    "##MADLEY#",
+    "H#I######",
+    "A#GLASS##",
+    "S#U#Z##H#",
+    "FLEETWOOD",
+    "O#L#E##R#",
+    "R###C##M#",
+    "DOWMAN#U#",
+    "#######Z#"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 1,
+      "col": 3,
+      "answer": "MADLEY",
+      "clue": "Official who penalized Tyrone Mings for serious foul play.",
+      "topic": "sports",
+      "source": {
+        "title": "Aston Villa launch appeal against Tyrone Mings\u2019 red card in Liverpool game",
+        "url": "https://www.theguardian.com/football/2026/dec/31/aston-villa-appeal-tyrone-mings-red-card-liverpool-premier-league",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "1D",
+      "direction": "down",
+      "row": 1,
+      "col": 3,
+      "answer": "MIGUEL",
+      "clue": "Cuban leader who hailed his people in a defiant social media post.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Cuba releases dissident arrested shortly after US attack on Havana base",
+        "url": "https://www.theguardian.com/world/2026/dec/31/cuban-authorities-release-activist-manuel-cuesta-morua",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 2,
+      "col": 1,
+      "answer": "HASFORD",
+      "clue": "Vietnam veteran and author who vented about being ripped off by Stanley.",
+      "topic": "entertainment",
+      "source": {
+        "title": "Letters reveal feud between Stanley Kubrick and Full Metal Jacket writer",
+        "url": "https://www.theguardian.com/film/2026/dec/31/stanley-kubrick-feud-full-metal-jacket-writer-gustav-hasford-letters",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "3A",
+      "direction": "across",
+      "row": 3,
+      "col": 3,
+      "answer": "GLASS",
+      "clue": "Composer whose particular ecstasy of music was sought out for a lifetime.",
+      "topic": "entertainment",
+      "source": {
+        "title": "\u2018I\u2019ve spent a good portion of my life seeking out the particular ecstasy of Philip Glass\u2019s music\u2019",
+        "url": "https://www.theguardian.com/music/2026/dec/31/ive-spent-a-good-portion-of-my-life-seeking-out-the-particular-ecstasy-of-philip-glasss-music",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "4D",
+      "direction": "down",
+      "row": 3,
+      "col": 5,
+      "answer": "AZTECA",
+      "clue": "Historic venue referenced alongside AI in a 2026 football column.",
+      "topic": "sports",
+      "source": {
+        "title": "From the Azteca to AI: football delivered again in 2026, if only I could remember it | Max Rushden",
+        "url": "https://www.theguardian.com/football/2026/dec/31/football-2026-england-mexico-argentina-azteca-world-cup-arsenal-premier-league",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "5D",
+      "direction": "down",
+      "row": 4,
+      "col": 8,
+      "answer": "HORMUZ",
+      "clue": "Strategic strait discussed for potential large-scale assaults on Iran.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Oil price jumps after Trump said to be weighing up fresh strikes on Iran",
+        "url": "https://www.theguardian.com/business/2026/dec/31/oil-price-donald-trump-weighing-up-fresh-strikes-iran",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 5,
+      "col": 1,
+      "answer": "FLEETWOOD",
+      "clue": "Club that terminated Harrison Neal's contract over an off-pitch matter.",
+      "topic": "sports",
+      "source": {
+        "title": "Fleetwood Town terminate Harrison Neal\u2019s contract over \u2018non-football incident\u2019",
+        "url": "https://www.theguardian.com/football/2026/dec/31/fleetwood-town-terminate-harrison-neals-contract-over-non-football-incident",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 8,
+      "col": 1,
+      "answer": "DOWMAN",
+      "clue": "Teenage sensation who locked in his Gunners future until 2029.",
+      "topic": "sports",
+      "source": {
+        "title": "Max Dowman signs Arsenal contract to 2029 and aims to build on \u2018crazy\u2019 start",
+        "url": "https://www.theguardian.com/football/2026/dec/31/max-dowman-signs-arsenal-contract-2029-first-professional-deal",
+        "published_date": "2026-12-31"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "MADLEY"
+        },
+        {
+          "word": "4D",
+          "guess": "AZTECA"
+        },
+        {
+          "word": "6A",
+          "guess": "FLEETWOOD"
+        },
+        {
+          "word": "7A",
+          "guess": "DOWMAN"
+        },
+        {
+          "word": "1D",
+          "guess": ""
+        },
+        {
+          "word": "2D",
+          "guess": ""
+        },
+        {
+          "word": "3A",
+          "guess": "GLASS"
+        },
+        {
+          "word": "5D",
+          "guess": "HORMUZ"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 6
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "2D",
+          "guess": "HASFORD"
+        },
+        {
+          "word": "3A",
+          "guess": "GLASS"
+        },
+        {
+          "word": "1A",
+          "guess": "PAWSON"
+        },
+        {
+          "word": "1D",
+          "guess": ""
+        },
+        {
+          "word": "4D",
+          "guess": "AZTECA"
+        },
+        {
+          "word": "5D",
+          "guess": "HORMUZ"
+        },
+        {
+          "word": "6A",
+          "guess": "FLEETWOOD"
+        },
+        {
+          "word": "7A",
+          "guess": "DOWMAN"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 6
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "1D",
+          "guess": ""
+        },
+        {
+          "word": "5D",
+          "guess": "HORMUZ"
+        },
+        {
+          "word": "1A",
+          "guess": "GINGER"
+        },
+        {
+          "word": "2D",
+          "guess": "HASELHO"
+        },
+        {
+          "word": "3A",
+          "guess": "GLASS"
+        },
+        {
+          "word": "4D",
+          "guess": "AZTECA"
+        },
+        {
+          "word": "6A",
+          "guess": "FLEETWOOD"
+        },
+        {
+          "word": "7A",
+          "guess": "DOWMAN"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    }
+  ]
+}

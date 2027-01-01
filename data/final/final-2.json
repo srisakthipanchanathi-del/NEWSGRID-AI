@@ -1,0 +1,248 @@
+{
+  "puzzle_id": "final-2",
+  "news_date": "2026-12-30",
+  "grid": [
+    "#########",
+    "EFIRA####",
+    "L###L#O##",
+    "B##DELAP#",
+    "I###X#T##",
+    "T#W#A#E##",
+    "#BARNES##",
+    "##N#D####",
+    "##GURNEY#"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 2,
+      "col": 1,
+      "answer": "EFIRA",
+      "clue": "French-Belgian actor Virginie who discussed taking creative risks and learning Japanese",
+      "topic": "entertainment",
+      "source": {
+        "title": "‘I like taking risks. I’m not scared at all’: Virginie Efira on sex scenes, insecurity and learning Japanese",
+        "url": "https://www.theguardian.com/film/2026/dec/30/i-like-taking-risks-im-not-scared-at-all-virginie-efira-on-sex-scenes-insecurity-and-learning-japanese",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "1D",
+      "direction": "down",
+      "row": 2,
+      "col": 1,
+      "answer": "ELBIT",
+      "clue": "Defense contractor whose UK unit sold drone engine manufacturer after activist pressure",
+      "topic": "current_affairs",
+      "source": {
+        "title": "‘If they proscribe us, we get a different vehicle’: Palestine Action ban spawns new protest groups",
+        "url": "https://www.theguardian.com/world/2026/dec/30/palestine-action-ban-spawns-new-protest-groups",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 2,
+      "col": 5,
+      "answer": "ALEXANDR",
+      "clue": "Meta AI officer Wang who apologized for declaring technology superior to humans",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Meta AI chief apologizes for saying AI is superior to ‘stupid’ humans, using slur",
+        "url": "https://www.theguardian.com/technology/2026/dec/30/meta-chief-apologizes-ai-comments",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "3D",
+      "direction": "down",
+      "row": 3,
+      "col": 7,
+      "answer": "OATES",
+      "clue": "Author Joyce Carol who apologized to Seth Rogen’s mother for critical comments",
+      "topic": "entertainment",
+      "source": {
+        "title": "Joyce Carol Oates apologises to Seth Rogen’s mother after calling actor ‘thoroughly unattractive’",
+        "url": "https://www.theguardian.com/film/2026/dec/30/joyce-carol-oates-apology-seth-rogen-mother-the-invite",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "4A",
+      "direction": "across",
+      "row": 4,
+      "col": 4,
+      "answer": "DELAP",
+      "clue": "Striker Liam who sparked a second-half fightback alongside teammate Gibbs-White",
+      "topic": "sports",
+      "source": {
+        "title": "Gibbs-White inspires Forest fightback before Burn’s reckless red for Newcastle",
+        "url": "https://www.theguardian.com/football/2026/dec/30/newcastle-united-nottingham-forest-premier-league-match-report",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "5D",
+      "direction": "down",
+      "row": 6,
+      "col": 3,
+      "answer": "WANG",
+      "clue": "Meta AI chief Alexandr who apologized after claiming machines outsmart humans",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Meta AI chief apologizes for saying AI is superior to ‘stupid’ humans, using slur",
+        "url": "https://www.theguardian.com/technology/2026/dec/30/meta-chief-apologizes-ai-comments",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 7,
+      "col": 2,
+      "answer": "BARNES",
+      "clue": "Winger Harvey whose first-half brace failed to prevent a dramatic collapse",
+      "topic": "sports",
+      "source": {
+        "title": "Gibbs-White inspires Forest fightback before Burn’s reckless red for Newcastle",
+        "url": "https://www.theguardian.com/football/2026/dec/30/newcastle-united-nottingham-forest-premier-league-match-report",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 9,
+      "col": 3,
+      "answer": "GURNEY",
+      "clue": "Darts competitor Daryl swept aside by Gary Anderson at the world championship",
+      "topic": "sports",
+      "source": {
+        "title": "Gary Anderson’s vintage display sets up blockbuster clash with Ross Smith",
+        "url": "https://www.theguardian.com/sport/2026/dec/30/darts-world-championship-anderson-gurney-gilding-schindler-smith-bunting-humphries-wattimena",
+        "published_date": "2026-12-30"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "4A",
+          "guess": "DELAP"
+        },
+        {
+          "word": "6A",
+          "guess": "BARNES"
+        },
+        {
+          "word": "7A",
+          "guess": "GURNEY"
+        },
+        {
+          "word": "1A",
+          "guess": "EFIRA"
+        },
+        {
+          "word": "1D",
+          "guess": "BAEES"
+        },
+        {
+          "word": "2D",
+          "guess": "ALEXWANG"
+        },
+        {
+          "word": "3D",
+          "guess": "OATES"
+        },
+        {
+          "word": "5D",
+          "guess": "WANG"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 6
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "EFIRA"
+        },
+        {
+          "word": "3D",
+          "guess": "OATES"
+        },
+        {
+          "word": "1D",
+          "guess": "QINET"
+        },
+        {
+          "word": "2D",
+          "guess": "ALEXANDR"
+        },
+        {
+          "word": "4A",
+          "guess": "MILAP"
+        },
+        {
+          "word": "5D",
+          "guess": "WANG"
+        },
+        {
+          "word": "6A",
+          "guess": "BARNES"
+        },
+        {
+          "word": "7A",
+          "guess": ""
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "1D",
+          "guess": "ELBIT"
+        },
+        {
+          "word": "2D",
+          "guess": "ALEXANDR"
+        },
+        {
+          "word": "5D",
+          "guess": "WANG"
+        },
+        {
+          "word": "1A",
+          "guess": "EFIRA"
+        },
+        {
+          "word": "3D",
+          "guess": "OATES"
+        },
+        {
+          "word": "4A",
+          "guess": ""
+        },
+        {
+          "word": "6A",
+          "guess": "BARNES"
+        },
+        {
+          "word": "7A",
+          "guess": ""
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 6
+    }
+  ]
+}
