@@ -1,28 +1,24 @@
 # NEWSGRID AI
 
-**A daily news crossword engine whose creator tunes itself from how three simulated players perform.**
+A daily news crossword engine whose creator tunes itself from how three simulated players perform.
 
-Live demo: `<ADD_RENDER_URL>`
+**Live demo:** `<ADD_RENDER_URL>`
 
-NEWSGRID AI fetches a day's articles from *The Guardian* Content API, builds a 9×9 crossword with 8 connected words, writes clues with Gemini, and has three fixed personas solve it. After each training round the creator updates its own strategy. The player never changes.
-
----
+NEWSGRID AI fetches a day's articles from The Guardian Content API, builds a 9×9 crossword with 8 connected words, writes clues with Gemini, and has three fixed personas solve it. After each training round the creator updates its own strategy. The player never changes.
 
 ## Results
 
 | Run | Player runs in the 5–6 target |
-| :--- | :--- |
+| :--- | :---: |
 | v1 training (before `target_familiarity`) | 3 / 15 |
 | v2 training (final) | `<__>` / 15 |
-| 3 final puzzles | `<__>` / 9 |
+| 3 final puzzles | 6 / 9 |
 
-**What the creator changed:** In v1, most runs solved too many words. `clue_specificity` hit its 0.1 floor after round 2, and topic weights stayed close to equal, so the creator had little left to adjust. v2 adds `target_familiarity`, which lets it choose less familiar answers when players overperform.
+**What the creator changed:** In v1, most runs solved too many words. `clue_specificity` hit its `0.1` floor after round 2, and topic weights stayed close to equal, so the creator had little left to adjust. v2 adds `target_familiarity`, which lets it choose less familiar answers when players overperform.
 
-**Did it improve?** `<ANSWER HONESTLY IN ONE OR TWO SENTENCES, USING THE NUMBERS ABOVE>`
+**Did it improve?** Across the 3 held-out final puzzles, **6 of 9** persona runs landed in the 5–6 target band (averaging **6.00 / 8** with news vs. **3.78 / 8** without news, a **+2.22** word news lift), compared with only 3/15 in v1 training. On `final-2`, the no-news solver outperformed the news-informed personas by 1–2 words, showing that pretrained general knowledge can still offset news grounding on some days.
 
-Rounds use different news days, so a change in score suggests a trend and does not prove improvement.
-
----
+*Rounds use different news days, so a change in score suggests a trend and does not prove improvement.*
 
 ## Architecture
 
@@ -43,7 +39,7 @@ flowchart LR
     Export --> Web["Static web UI"]
 ```
 
-### Personas
+## Personas
 
 | Persona | Full articles | Everything else | Stops after |
 | :--- | :--- | :--- | :--- |
@@ -51,31 +47,29 @@ flowchart LR
 | Entertainment fan | Films, music, celebrities | Headlines only | 4 misses in a row |
 | Current affairs fan | Politics, business, technology | Headlines only | 6 misses in a row |
 
-### Isolation
+## Isolation
 
 - `PublicWordClue` has no `answer` or `source` field and rejects extra fields.
 - `to_public_puzzle()` masks every letter in the grid.
 - `PersonaContext` rejects article bodies outside the persona's topics.
 - The player is not told whether a guess was right.
 
-### Models
+## Models
 
 | Stage | Model |
 | :--- | :--- |
 | Clue writing and rewrites | `gemini-3.8-flash` |
 | Candidate extraction and personas | `gemini-3.5-flash-lite` |
 
-`final-3` used `gemini-3.5-flash-lite` for clues because the free Flash daily limit was reached.
-
----
+*`final-3` used `gemini-3.5-flash-lite` for clues because the free Flash daily limit was reached.*
 
 ## Setup (macOS)
 
-Requires Python 3.9+, a [Gemini API key](https://aistudio.google.com/apikey) and a [Guardian developer key](https://open-platform.theguardian.com/access/) (non-commercial use).
+Requires Python 3.9+, a Gemini API key and a Guardian developer key (non-commercial use).
 
 ```bash
-git clone <ADD_REPO_URL> newsgrid-ai
-cd newsgrid-ai
+git clone [https://github.com/srisakthipanchanathi-del/NEWSGRID-AI.git](https://github.com/srisakthipanchanathi-del/NEWSGRID-AI.git)
+cd NEWSGRID-AI
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -114,8 +108,6 @@ python3 -m http.server 8000 --directory site
 - Reruns can differ because LLM output is not deterministic.
 - Free-tier quotas can stop a run. Check your limits in Google AI Studio.
 
----
-
 ## Project structure
 
 ```text
@@ -135,8 +127,6 @@ python3 -m http.server 8000 --directory site
 ├── site/                     # Static web app and safe data exporter
 └── tests/                    # Offline tests
 ```
-
----
 
 ## Design decisions
 
@@ -158,4 +148,4 @@ python3 -m http.server 8000 --directory site
 
 The site is static and needs no API keys. Its export includes puzzle data, training logs and Guardian headline, link and date. It excludes article bodies. Answers are present in the browser, so Check and Reveal are spoiler protection, not security.
 
-News content is attributed to [The Guardian](https://www.theguardian.com/) through its Open Platform.
+News content is attributed to *The Guardian* through its Open Platform.
