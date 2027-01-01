@@ -2,7 +2,7 @@
 
 A daily news crossword engine whose creator tunes itself from how three simulated players perform.
 
-**Live demo:** `<ADD_RENDER_URL>`
+**Live demo:** `<https://newsgrid-ai.onrender.com/>`
 
 NEWSGRID AI fetches a day's articles from The Guardian Content API, builds a 9×9 crossword with 8 connected words, writes clues with Gemini, and has three fixed personas solve it. After each training round the creator updates its own strategy. The player never changes.
 
